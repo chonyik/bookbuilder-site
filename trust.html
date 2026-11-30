@@ -124,6 +124,11 @@ table.fin tr.sub th { color: var(--muted); font-size: var(--fs-xs); font-weight:
 .badge.bad { background: var(--bad-soft); color: var(--bad); }
 .foot { margin-top: 32px; padding-top: 12px; border-top: 1px solid var(--line); font-size: var(--fs-xs); color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 16px; justify-content: space-between; }
 .foot a { color: inherit; display: inline-flex; align-items: center; min-height: 44px; }
+.layout summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.layout p { overflow-wrap: anywhere; } .layout h3 { margin-top: 10px; }
+.layout summary::before { content: "+"; margin-right: 8px; font-family: var(--font-mono); } .layout[open] summary::before { content: "\2212"; }
+.msg ul { margin: 4px 0 0; padding-left: 1.25rem; overflow-wrap: anywhere; }
+@media print { .app-header, .stepper, .actions, .foot, .title p { display: none !important; } .block, .headline { box-shadow: none; break-inside: auto; } table.fin tr { break-inside: avoid; } }
 .foot nav { display: flex; gap: 4px 14px; flex-wrap: wrap; }
 
 @media (max-width: 640px) {
@@ -166,7 +171,7 @@ table.fin tr.sub th { color: var(--muted); font-size: var(--fs-xs); font-weight:
 <main class="wrap">
   <div class="title">
     <h1>Trust tax projection</h1>
-    <p>Projects the federal (Form 1041) and California (Form 541) income tax of a trust for the year, from the client's Excel file. It is a projection to help a preparer plan, not tax advice. The file is read in this tab and never leaves your browser.</p>
+    <p>Projects the federal (Form 1041) and California (Form 541) income tax of a trust for the year, from the client's Excel file. It is a projection to help a preparer plan, not tax advice. The file is read in this tab and never leaves your browser. Covers federal Form 1041 and California Form 541 only. Trusts that owe tax in other states aren't supported.</p>
   </div>
   <noscript><p class="msg warn">This page needs JavaScript to read your Excel file.</p></noscript>
   <ol class="stepper" id="stepper" aria-label="Steps">
@@ -181,12 +186,26 @@ table.fin tr.sub th { color: var(--muted); font-size: var(--fs-xs); font-weight:
         <input type="file" id="file-input" accept=".xlsx,.xlsm,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-describedby="upload-error upload-ok"></div>
       <p id="upload-error" class="msg bad" role="alert" hidden></p>
       <p id="upload-ok" class="msg ok" role="status" hidden></p>
+      <div id="upload-warn" class="msg warn" role="status" hidden></div>
+      <div class="toolbar"><button class="btn" type="button" id="btn-template">Download blank template</button><button class="btn" type="button" id="btn-sample">Try a sample trust</button><button class="btn" type="button" id="btn-sample-file">Download the sample file</button></div>
     </div>
+    <details class="card layout" id="layout" open><summary>What the workbook must contain</summary>
+      <p class="hint">Easiest: download the blank template and fill it in. Keep the tab names and headers as they are. * = required.</p>
+      <h3>Trust_Info</h3>
+      <p>Labels in column B, answers in column C. <strong>Tax year*</strong> (B11, with 2025 or 2026 in C11) and <strong>Ledger data through (as-of date)*</strong> (B14, with the date in C14). Then the trust's type, dates, situs, capital gains allocation and prior-year figures; trustees under "B. TRUSTEES", beneficiaries under "C. BENEFICIARIES" and planned payments under "D. PLANNED PAYMENTS", each heading in column A.</p>
+      <h3>Ledger</h3>
+      <p>Date, Account No*, Account Name, Description, Income / Principal (I/P), Receipts*, Disbursements*, Reference. One row per transaction, both amounts positive. Rows dated outside the tax year or after the as-of date are left out.</p>
+      <h3>Broker_1099</h3>
+      <p>Custodian / account, Statement date, Taxable interest*, U.S. Treasury interest, Tax-exempt &ndash; CA, Tax-exempt &ndash; other states, Qualified dividends*, Nonqualified dividends, ST gain/(loss)*, LT gain/(loss)*, Foreign tax paid. Losses are negative.</p>
+      <h3>Chart_of_Accounts</h3>
+      <p>Account No*, Account Name*, Type (Receipt / Disbursement).</p>
+      <p class="hint">Dates: an Excel date, MM/DD/YYYY or YYYY-MM-DD. Negative amounts: -500, 500- or (500).</p>
+    </details>
   </section>
 
   <section id="step-accounts" aria-labelledby="h-accounts" hidden>
     <h2 id="h-accounts" tabindex="-1">Tax category for each account</h2>
-    <p class="lead">Each ledger account needs a tax category. The page suggests one from the account number or name; change any that are wrong. An account with no category is left out of the projection, and a check will flag it.</p>
+    <p class="lead">Each ledger account needs a tax category. The page suggests one from the account name, or the number if the name doesn't say; change any that are wrong. An account with no category is left out of the projection, and a check will flag it.</p>
     <div class="toolbar"><button class="btn" type="button" id="btn-accept-suggestions">Accept suggestions</button><span id="sugg-note" class="fine" role="status"></span></div>
     <ul class="rows" id="acct-list"></ul>
     <div class="card">
@@ -202,7 +221,7 @@ table.fin tr.sub th { color: var(--muted); font-size: var(--fs-xs); font-weight:
     <div class="card">
       <h3>Elections and distributions</h3>
       <div class="grid2">
-        <div class="field"><label for="sec68">Apply the section 68 two-thirty-sevenths limit?</label><select id="sec68"><option value="Y">Yes</option><option value="N">No</option></select><span class="hint">Federal only; follows the JCT Blue Book position.</span></div>
+        <div class="field" id="sec68-field"><label for="sec68">Apply the section 68 two-thirty-sevenths limit?</label><select id="sec68"><option value="Y">Yes</option><option value="N">No</option></select><span class="hint">Federal only; follows the JCT Blue Book position.</span></div>
         <div class="field"><label for="bundled-fee">Bundled trustee fee for investment advice (%)</label><input type="text" id="bundled-fee" class="num-in" inputmode="decimal" autocomplete="off"><span class="hint">Part of the trustee fee that is not deductible.</span></div>
         <div class="field"><label for="add-dist">Additional distributions planned ($)</label><input type="text" id="add-dist" class="num-in" inputmode="decimal" autocomplete="off"><span class="hint">By 12/31, or within 65 days with the section 663(b) election.</span></div>
       </div>
@@ -224,6 +243,7 @@ table.fin tr.sub th { color: var(--muted); font-size: var(--fs-xs); font-weight:
   <section id="step-results" aria-labelledby="h-results" hidden>
     <h2 id="h-results" tabindex="-1">Projection</h2>
     <div id="chk-warning" class="msg warn" role="alert" hidden></div>
+    <div id="res-warn" class="msg warn" role="status" hidden></div>
     <div id="res-summary"></div>
     <div id="res-t1" class="block"></div>
     <div id="res-dni1" class="block"></div>
@@ -234,11 +254,11 @@ table.fin tr.sub th { color: var(--muted); font-size: var(--fs-xs); font-weight:
 
   <div class="actions" id="actions">
     <button class="btn" type="button" id="btn-back" hidden>Back</button>
-    <div class="right"><button class="btn" type="button" id="btn-restart" hidden>Start over</button><button class="btn primary" type="button" id="btn-next" disabled>Continue</button></div>
+    <div class="right"><button class="btn" type="button" id="btn-restart" hidden>Start over</button><button class="btn" type="button" id="btn-print" hidden>Print or save as PDF</button><button class="btn primary" type="button" id="btn-next" disabled>Continue</button></div>
   </div>
 
-  <footer class="foot"><span>BookBuilder Lite by <a href="https://adroitie.com/">Adroitie</a>. A projection, not tax advice.</span>
-    <nav aria-label="About this site"><a href="/">Statements to Excel</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></nav></footer>
+  <footer class="foot"><span>BookBuilder Lite v2.2 by <a href="https://adroitie.com/">Adroitie</a>. A projection, not tax advice.</span>
+    <nav aria-label="About this site"><a href="/">Statements to Excel</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="mailto:young@adroitie.com">Contact</a></nav></footer>
 </main>
 
 <script src="/xlsx-0.20.3.full.min.js" integrity="sha256-zAFRMKqFIefwiPiImOupSczcv7ON8L0Sm0S3Jzw6b0E=" crossorigin="anonymous"></script>
@@ -277,26 +297,39 @@ const xr = (x, d) => { const p = Math.pow(10, d), a = Math.round(Number((Math.ab
 const N = v => (typeof v === 'number' && isFinite(v)) ? v : 0;
 const str = v => v === null || v === undefined ? '' : String(v).trim();
 const yn = v => /^y/i.test(str(v)) ? 'Y' : 'N';
-const frac = v => { const n = num(v); return n > 1 ? n / 100 : n; };
-function num(v) {
-  if (typeof v === 'number') return isFinite(v) ? v : 0;
-  let s = str(v).replace(/[$,\s]/g, ''), neg = false;
+// P33-1 (D111, T-06): the whole text must be a number ($, thousands commas, leading or trailing minus, parentheses); anything else is
+// `bad` (counted as 0 and warned about by the caller), never a partial read
+function parseNum(v) {
+  if (typeof v === 'number') return { n: isFinite(v) ? v : 0, bad: !isFinite(v) };
+  let s = str(v).replace(/[$\s]/g, '').replace(/[\u2212\u2013]/g, '-'), neg = false;
+  if (s === '' || s === '-') return { n: 0, bad: false };
   if (/^\(.*\)$/.test(s)) { neg = true; s = s.slice(1, -1); }
-  const n = parseFloat(s);
-  return isNaN(n) ? 0 : (neg ? -n : n);
+  else if (/^-/.test(s)) { neg = true; s = s.slice(1); }
+  else if (/-$/.test(s)) { neg = true; s = s.slice(0, -1); }
+  if (!/^(\d{1,3}(,\d{3})+|\d+)(\.\d*)?$|^\.\d+$/.test(s)) return { n: 0, bad: true };
+  const n = parseFloat(s.replace(/,/g, ''));
+  return { n: neg ? -n : n, bad: false };
+}
+const num = v => parseNum(v).n;
+// a share or rate: "0.5%" is 0.005; without a percent sign 40 = 40% and 0.4 = 40%
+function parseFrac(v) {
+  const m = typeof v === 'string' && /^(.*)%\s*$/.exec(v.trim());
+  const p = parseNum(m ? m[1] : v);
+  return { n: m || p.n > 1 ? p.n / 100 : p.n, bad: p.bad };
 }
 function isoDate(v) {
   if (v === null || v === undefined || v === '') return null;
   if (typeof v === 'number') return new Date(Date.UTC(1899, 11, 30) + Math.floor(v) * 864e5).toISOString().slice(0, 10);
   const s = str(v); let m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s);
   const pad = n => String(n).padStart(2, '0');
-  if (m) return m[1] + '-' + pad(m[2]) + '-' + pad(m[3]);
+  const real = (y, mo, d) => { const t = new Date(Date.UTC(+y, mo - 1, +d)); return t.getUTCMonth() === mo - 1 && t.getUTCDate() === +d ? y + '-' + pad(mo) + '-' + pad(d) : null; };
+  if (m) return real(m[1], m[2], m[3]);
   m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s);
-  return m ? m[3] + '-' + pad(m[1]) + '-' + pad(m[2]) : null;
+  return m ? real(m[3], m[1], m[2]) : null;
 }
 const ymd = iso => [+iso.slice(0, 4), +iso.slice(5, 7), +iso.slice(8, 10)];
 
-// ---- suggestions: the sample MAP by account number, then keywords in the account name ----
+// ---- suggestions: keywords in the account name first, then the sample MAP by account number (P33-1, T-02) ----
 const SAMPLE_MAP = { 4010: 'INT', 4020: 'USINT', 4030: 'TE_CA', 4040: 'TE_OS', 4110: 'QDIV', 4120: 'NQDIV', 4210: 'STCG', 4220: 'LTCG', 4310: 'RENT', 6010: 'FEE_TR', 6020: 'FEE_TAX', 6030: 'FEE_LEG', 6040: 'FEE_INV',
   6110: 'RENT_EXP', 6120: 'RENT_EXP', 6211: 'SALT', 6212: 'SALT', 6310: 'CHAR', 7010: 'DIST', 7020: 'DIST', 8010: 'FEDPAY' };
 const NAME_RULES = [
@@ -306,7 +339,7 @@ const NAME_RULES = [
   [/\brent/i, null],   // handled below: rental income vs rental expense
   [/treasur/i, 'USINT'],
   [/(tax.?exempt|municipal|\bmuni)/i, null],   // handled below: California vs other states
-  [/short.?term/i, 'STCG'], [/long.?term/i, 'LTCG'],
+  [/short.?term|\bst\b.*(gain|loss)/i, 'STCG'], [/long.?term|\blt\b.*(gain|loss)/i, 'LTCG'],
   [/\bdistribution/i, 'DIST'],
   [/trustee.*fee|fee.*trustee/i, 'FEE_TR'],
   [/tax prep|preparation|accounting|\bcpa\b/i, 'FEE_TAX'],
@@ -318,17 +351,14 @@ const NAME_RULES = [
   [/interest/i, 'INT']
 ];
 function suggestCategory(no, name) {
-  const k = String(no).trim();
-  if (Object.prototype.hasOwnProperty.call(SAMPLE_MAP, k)) return SAMPLE_MAP[k];
-  const s = str(name);
-  if (!s) return null;
+  const k = String(no).trim(), byNo = Object.prototype.hasOwnProperty.call(SAMPLE_MAP, k) ? SAMPLE_MAP[k] : null, s = str(name);
   for (const [re, code] of NAME_RULES) {
     if (!re.test(s)) continue;
     if (code) return code;
     if (/\brent/i.test(s) && re.source === '\\brent') return /expens|operat|manag|repair|maint|tax|insur|utilit|fee/i.test(s) ? 'RENT_EXP' : 'RENT';
-    if (/tax.?exempt|municipal|\bmuni/i.test(s) && re.source.indexOf('municipal') > 0) return /\b(ca|california)\b/i.test(s) ? 'TE_CA' : /other|out.?of|non.?ca/i.test(s) ? 'TE_OS' : null;
+    if (/tax.?exempt|municipal|\bmuni/i.test(s) && re.source.indexOf('municipal') > 0) return /\b(ca|california)\b/i.test(s) ? 'TE_CA' : /other|out.?of|non.?ca/i.test(s) ? 'TE_OS' : /^TE_/.test(byNo || '') ? byNo : null;   // a muni account with no state named: the number decides only between the two muni codes
   }
-  return null;
+  return byNo;
 }
 function defaultMethods() {
   const out = {};
@@ -366,7 +396,8 @@ function parseWorkbook(buf) {
       for (const [key, label] of TABS) {
         const nm = wb.SheetNames.find(n => normName(n) === key);
         if (!nm) { missing.push(label); continue; }
-        sheets[key] = XLSX.utils.sheet_to_json(wb.Sheets[nm], { header: 1, raw: true, defval: null, blankrows: true });
+        const ws = wb.Sheets[nm], end = ws['!ref'] ? XLSX.utils.decode_range(ws['!ref']).e : { r: 0, c: 0 };
+        sheets[key] = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null, blankrows: true, range: { s: { r: 0, c: 0 }, e: end } });   // from A1, so rows and columns are the sheet's own even when its first ones are empty
       }
       if (missing.length) throw new Error('The workbook is missing the ' + missing.map(m => '"' + m + '"').join(' and ') + ' tab' + (missing.length > 1 ? 's' : '') + '. Use the client template and keep its tab names.');
       resolve(readInput(sheets));
@@ -378,61 +409,74 @@ function readInput(sheets) {
   const TR = [['begin', /begin/i], ['end', /end date/i], ['asOf', /as-of|data through/i], ['taxYear', /^tax year\s*$/i], ['name', /^trust name/i], ['type', /trust type/i], ['situs', /situs/i],
     ['cgAlloc', /capital gains? allocated/i], ['incomeRequired', /income required/i], ['k1Passive', /partnership k-?1/i], ['rentalNII', /materially participate/i], ['bundledFeePct', /bundled/i],
     ['pyFedTax', /prior-year total tax.*federal/i], ['pyCaTax', /prior-year total tax.*californ/i], ['pyAgi', /prior-year agi/i], ['stLossCarry', /carryover.*short/i], ['ltLossCarry', /carryover.*long/i], ['rentalDepreciation', /depreciation/i]];
-  const raw = {}, trustees = [], bens = [], planned = { fedEst: 0, caEst: 0, fedPriorYear: 0, caPriorYear: 0, fedOther: 0, caOther: 0, additionalDistributions: 0 };
+  const warnings = [], quote = v => '"' + str(v) + '"';
+  const read = (parse, where, v) => { const p = parse(v); if (p.bad) warnings.push(where + ': ' + quote(v) + ' is not a number; read as 0.'); return p.n; };
+  const amt = (where, v) => read(parseNum, where, v), rate = (where, v) => read(parseFrac, where, v);
+  const raw = {}, at = {}, trustees = [], bens = [], planned = { fedEst: 0, caEst: 0, fedPriorYear: 0, caPriorYear: 0, fedOther: 0, caOther: 0, additionalDistributions: 0 };
   let sec = 'A', bcols = null;
-  for (const row of sheets.trustinfo) {
+  for (const [ri, row] of sheets.trustinfo.entries()) {
+    const cellAt = j => 'Trust_Info ' + XLSX.utils.encode_cell({ r: ri, c: j });
     const a = str(row[0]), b = str(row[1]), mk = /^([A-E])\.\s/.exec(a);
     if (mk) { sec = mk[1]; bcols = null; continue; }
     if (!b) continue;
-    if (sec === 'A') { for (const [k, re] of TR) if (re.test(b)) { if (!(k in raw)) raw[k] = row[2]; break; } }
+    if (sec === 'A') { for (const [k, re] of TR) if (re.test(b)) { if (!(k in raw)) { raw[k] = row[2]; at[k] = cellAt(2); } break; } }
     else if (sec === 'B') { if (!/^name$/i.test(b) && !/^\(/.test(b)) trustees.push({ name: b, state: str(row[2]).toUpperCase(), kind: str(row[3]) || 'Individual' }); }
     else if (sec === 'C') {
       if (/^name$/i.test(b)) {
         bcols = {}; const want = { state: /^state\b(?!.*marginal)/i, nonContingent: /contingent/i, share: /share/i, fedRate: /^fed.*marginal/i, stateRate: /^state.*marginal/i, niit: /niit/i, account: /ledger account/i, qdivRate: /fed rate on qualified/i };
         for (const [k, re] of Object.entries(want)) { const j = row.findIndex(c => typeof c === 'string' && re.test(c.trim())); if (j >= 0) bcols[k] = j; }
       } else if (bcols && !/^\(/.test(b)) {
-        const g = k => bcols[k] === undefined ? null : row[bcols[k]];
+        const g = k => bcols[k] === undefined ? null : row[bcols[k]], rt = k => rate(bcols[k] === undefined ? '' : cellAt(bcols[k]), g(k));
         const acc = g('account');
-        bens.push({ name: b, state: str(g('state')).toUpperCase(), nonContingent: yn(g('nonContingent')), share: frac(g('share')), fedRate: frac(g('fedRate')), stateRate: frac(g('stateRate')), niit: yn(g('niit')),
-          account: acc !== null && !isNaN(Number(acc)) && str(acc) !== '' ? Number(acc) : str(acc), qdivRate: frac(g('qdivRate')) });
+        bens.push({ name: b, state: str(g('state')).toUpperCase(), nonContingent: yn(g('nonContingent')), share: rt('share'), fedRate: rt('fedRate'), stateRate: rt('stateRate'), niit: yn(g('niit')),
+          account: acc !== null && !isNaN(Number(acc)) && str(acc) !== '' ? Number(acc) : str(acc), qdivRate: rt('qdivRate') });
       }
     } else if (sec === 'D') {
       const P = [['fedEst', 'caEst', /estimated tax payments/i], ['fedPriorYear', 'caPriorYear', /prior-year overpayment/i], ['fedOther', 'caOther', /extension|other payments/i], ['additionalDistributions', null, /additional distributions/i]];
-      for (const [f, c, re] of P) if (re.test(b)) { planned[f] = num(row[2]); if (c) planned[c] = num(row[3]); break; }
+      for (const [f, c, re] of P) if (re.test(b)) { planned[f] = amt(cellAt(2), row[2]); if (c) planned[c] = amt(cellAt(3), row[3]); break; }
     }
   }
   const taxYear = num(raw.taxYear);
-  if (!TT[taxYear]) throw new Error('The tax tables built into this page cover 2025 and 2026; the Trust_Info tab says ' + (taxYear || 'no tax year') + '.');
+  if (!TT[taxYear]) throw new Error((!('taxYear' in raw) ? 'The Trust_Info tab has no row labeled Tax year.' : str(raw.taxYear) === '' ? at.taxYear + ' (tax year) is empty.' : at.taxYear + ' (tax year) says ' + quote(raw.taxYear) + '.') +
+    " Put 'Tax year' in column B, the year in C (2025 or 2026), above the trustees section, for example B11 and C11.");
   const asOf = isoDate(raw.asOf);
-  if (!asOf) throw new Error('Trust_Info needs the "Ledger data through (as-of date)".');
+  if (!asOf) throw new Error((!('asOf' in raw) ? 'The Trust_Info tab has no as-of date row.' : str(raw.asOf) === '' ? at.asOf + ' (as-of date) is empty.' : at.asOf + ' (as-of date) says ' + quote(raw.asOf) + ', which is not a date this page can read.') +
+    " Put 'Ledger data through (as-of date)' in column B and the date in C, as MM/DD/YYYY.");
+  for (const k of ['begin', 'end']) if (str(raw[k]) !== '' && raw[k] !== undefined && !isoDate(raw[k])) warnings.push(at[k] + ': ' + quote(raw[k]) + ' is not a date; the calendar year is used.');
+  const A = k => amt(at[k], raw[k]);
   const type = /simple/i.test(str(raw.type)) ? 'Simple' : /disab|qdt/i.test(str(raw.type)) ? 'Qualified Disability Trust' : 'Complex';
   const trust = { name: str(raw.name), type, taxYear, begin: isoDate(raw.begin) || taxYear + '-01-01', end: isoDate(raw.end) || taxYear + '-12-31', asOf, situs: str(raw.situs),
-    cgAlloc: /income/i.test(str(raw.cgAlloc)) ? 'Income' : 'Principal', incomeRequired: num(raw.incomeRequired), k1Passive: raw.k1Passive === undefined || str(raw.k1Passive) === '' ? 'Y' : yn(raw.k1Passive),
+    cgAlloc: /income/i.test(str(raw.cgAlloc)) ? 'Income' : 'Principal', incomeRequired: A('incomeRequired'), k1Passive: raw.k1Passive === undefined || str(raw.k1Passive) === '' ? 'Y' : yn(raw.k1Passive),
     // the template asks "does a trustee materially participate? (Y = no NII)"; the workpaper's Setup C21 asks the opposite, so invert
-    rentalNII: yn(raw.rentalNII) === 'Y' ? 'N' : 'Y', bundledFeePct: frac(raw.bundledFeePct), pyFedTax: num(raw.pyFedTax), pyCaTax: num(raw.pyCaTax), pyAgi: num(raw.pyAgi),
-    stLossCarry: num(raw.stLossCarry), ltLossCarry: num(raw.ltLossCarry), rentalDepreciation: num(raw.rentalDepreciation) };
+    rentalNII: yn(raw.rentalNII) === 'Y' ? 'N' : 'Y', bundledFeePct: rate(at.bundledFeePct, raw.bundledFeePct), pyFedTax: A('pyFedTax'), pyCaTax: A('pyCaTax'), pyAgi: A('pyAgi'),
+    stLossCarry: A('stLossCarry'), ltLossCarry: A('ltLossCarry'), rentalDepreciation: A('rentalDepreciation') };
 
   const acctNo = v => { const s = str(v); return s !== '' && !isNaN(Number(s)) ? Number(s) : s; };
   // Ledger
   let h = findHeader(sheets.ledger, { date: /^date/i, acct: /^account\s*(no|number|#)/i, name: /^account\s*name/i, desc: /^desc/i, ip: /income|^\(?i\/p/i, receipts: /^receipts?/i, disb: /^disb/i, ref: /^ref/i }, ['acct', 'receipts', 'disb'], 'Ledger');
-  const ledger = [];
-  for (const row of sheets.ledger.slice(h.at + 1)) {
-    if (isExample(row)) continue;
-    const c = h.cols, no = acctNo(row[c.acct]);
+  const ledger = [], lastDay = trust.asOf < trust.end ? trust.asOf : trust.end, us = iso => iso.slice(5, 7) + '/' + iso.slice(8, 10) + '/' + iso.slice(0, 4);
+  if (h.cols.date === undefined) warnings.push('The Ledger tab has no Date column, so no row could be checked against the tax year; all were counted.');
+  for (const [ri, row] of sheets.ledger.entries()) {
+    if (ri <= h.at || isExample(row)) continue;
+    const c = h.cols, no = acctNo(row[c.acct]), where = 'Ledger row ' + (ri + 1);
     if (no === '') continue;
-    ledger.push({ date: c.date === undefined ? null : isoDate(row[c.date]), acct: no, name: c.name === undefined ? '' : str(row[c.name]), desc: c.desc === undefined ? '' : str(row[c.desc]),
-      ip: c.ip === undefined ? '' : (/^[ip]/i.test(str(row[c.ip])) ? str(row[c.ip])[0].toUpperCase() : ''), receipts: num(row[c.receipts]), disb: num(row[c.disb]), ref: c.ref === undefined ? '' : str(row[c.ref]) });
+    const date = c.date === undefined ? null : isoDate(row[c.date]);
+    if (date && (date < trust.begin || date > trust.end)) { warnings.push(where + ': dated ' + us(date) + ', outside tax year ' + taxYear + '; left out.'); continue; }
+    if (date && date > lastDay) { warnings.push(where + ': dated ' + us(date) + ', after the as-of date ' + us(trust.asOf) + '; left out.'); continue; }
+    if (!date && c.date !== undefined) warnings.push(where + ': ' + (str(row[c.date]) === '' ? 'no date' : quote(row[c.date]) + ' is not a date') + '; counted, check that it belongs to the year.');
+    ledger.push({ date, acct: no, name: c.name === undefined ? '' : str(row[c.name]), desc: c.desc === undefined ? '' : str(row[c.desc]),
+      ip: c.ip === undefined ? '' : (/^[ip]/i.test(str(row[c.ip])) ? str(row[c.ip])[0].toUpperCase() : ''), receipts: amt(where + ' Receipts', row[c.receipts]), disb: amt(where + ' Disbursements', row[c.disb]), ref: c.ref === undefined ? '' : str(row[c.ref]) });
   }
   // Broker_1099
   h = findHeader(sheets.broker1099, { name: /custodian|payer|account/i, date: /statement date/i, taxableInterest: /taxable interest/i, treasuryInterest: /treasury/i, teCA: /tax-exempt.*\bca\b/i, teOther: /tax-exempt.*other/i,
     qdiv: /^qualified/i, nqdiv: /^non-?qualified/i, st: /^st\b/i, lt: /^lt\b/i, foreignTax: /foreign/i }, ['taxableInterest', 'qdiv', 'st', 'lt'], 'Broker_1099');
   const broker = [], BK = ['taxableInterest', 'treasuryInterest', 'teCA', 'teOther', 'qdiv', 'nqdiv', 'st', 'lt', 'foreignTax'];
-  for (const row of sheets.broker1099.slice(h.at + 1)) {
-    if (isExample(row)) continue;
+  for (const [ri, row] of sheets.broker1099.entries()) {
+    if (ri <= h.at || isExample(row)) continue;
     const c = h.cols, nm = c.name === undefined ? '' : str(row[c.name]);
     if (/^total/i.test(nm)) continue;
     const o = { name: nm, date: c.date === undefined ? null : isoDate(row[c.date]) };
-    for (const k of BK) o[k] = c[k] === undefined ? 0 : num(row[c[k]]);
+    for (const k of BK) o[k] = c[k] === undefined ? 0 : amt('Broker_1099 row ' + (ri + 1) + ' ' + str(sheets.broker1099[h.at][c[k]]), row[c[k]]);
     if (!nm && BK.every(k => o[k] === 0)) continue;
     broker.push(o);
   }
@@ -446,7 +490,7 @@ function readInput(sheets) {
     const t = h.cols.type === undefined ? '' : str(row[h.cols.type]);
     accounts.push({ no, name: str(row[h.cols.name]), type: /^r/i.test(t) ? 'Receipt' : /^d/i.test(t) ? 'Disbursement' : (typeof no === 'number' && no < 5000 ? 'Receipt' : 'Disbursement') });
   }
-  return { trust, trustees, beneficiaries: bens, planned, ledger, broker, accounts };
+  return { trust, trustees, beneficiaries: bens, planned, ledger, broker, accounts, warnings };
 }
 
 // ---- the projection ----
@@ -508,7 +552,10 @@ function compute(input, choices) {
   let totRec = 0, totDis = 0;
   for (const c of FAI_REC.concat(FAI_DIS)) {
     const s = FAI_REC.includes(c) ? 1 : -1;
-    const yi = s * S(sumI, c), yp = s * S(sumP, c), g = yi + xr(rem[c] * FAI_SHARE[c], 2);
+    const yi = s * S(sumI, c), yp = s * S(sumP, c);
+    // P33-1 (T-09): the projected remainder follows the ledger's own income/principal split; the workpaper's default share applies only when the
+    // category has no flagged lines yet or they have opposite signs
+    const share = yi * yp >= 0 && yi + yp !== 0 ? yi / (yi + yp) : FAI_SHARE[c], g = yi + xr(rem[c] * share, 2);
     put('fai1.' + c + '.ytdIncome', yi); put('fai1.' + c + '.ytdPrincipal', yp); put('fai1.' + c + '.remaining', rem[c]); put('fai1.' + c + '.fullIncome', g);
     if (FAI_REC.includes(c)) totRec += g; else totDis += g;
   }
@@ -591,7 +638,8 @@ function compute(input, choices) {
   fed.s68 = (sec68 === 'Y' && T.s68 === 1) ? xr(S68_FRAC * Math.min(fed.L16 + fed.L22, Math.max(0, fed.L9 - T.fedBr[3])), 2) : 0; adj.s68 = -fed.s68; caT.s68 = fed.s68 + adj.s68;
   fed.L23 = Math.max(0, fed.L17 - fed.L22 + fed.s68); caT.L23 = Math.max(0, caT.L17 - caT.L22 + caT.s68);
   for (const col of ['fed', 'caAdj', 'ca']) for (const k of Object.keys(t1[col])) put('t1.' + col + '.' + k, t1[col][k]);
-  put('t1.memo.qdiv', full.QDIV); put('t1.memo.teInt.fed', teInt); put('t1.memo.teInt.ca', a3.teCA); put('t1.memo.niitAgi', fed.L17 - fed.L18); put('t1.memo.caPct', caPct);
+  put('t1.memo.qdiv', full.QDIV); put('t1.memo.teInt.fed', teInt); put('t1.memo.teInt.ca', a3.teCA); put('t1.memo.niitAgi', fed.L17 - fed.L18 - fed.L21);   // P33-1 (T-03): 26 CFR 1.67-4(a)(1)(i)(B), AGI is after the section 642(b) exemption
+  put('t1.memo.caPct', caPct);
   const caIncomeInCA = put('t1.memo.caIncomeInCA', xr(caT.L23 * caPct, 2));
 
   // K-1
@@ -640,15 +688,16 @@ function compute(input, choices) {
   nii.cgRetained = Math.max(0, -a2.fed.excludedFromDni);
   nii.carriedOut = d.fed.L14 === 0 ? 0 : xr(d.fed.L15 * Math.min(1, Math.max(0, nii.niiBefore - nii.cgRetained) / d.fed.L14), 2);
   nii.undistributed = Math.max(0, nii.niiBefore - nii.carriedOut);
-  nii.agi = fed.L17 - fed.L18; nii.agiOverThreshold = Math.max(0, nii.agi - T.niitThr);
+  nii.agi = fed.L17 - fed.L18 - fed.L21; nii.agiOverThreshold = Math.max(0, nii.agi - T.niitThr);
   nii.tax = xr(NIIT_RATE * Math.min(nii.undistributed, nii.agiOverThreshold), 2);
   const foreign = input.broker.reduce((a, r) => a + N(r.foreignTax), 0);
   f.ftc = -xr(foreign * 12 / months * (1 - share), 2);
   f.taxBeforeCredits = f.regularTax + nii.tax; f.credits = f.ftc; f.total = Math.max(0, f.taxBeforeCredits + f.credits);
   f.paidYtd = fedPaid; f.remaining = N(pl.fedEst); f.priorYear = N(pl.fedPriorYear); f.other = N(pl.fedOther); f.payments = f.paidYtd + f.remaining + f.priorYear + f.other; f.balance = f.total - f.payments;
   const shMult = t.pyAgi > T.shAgi ? 1.1 : 1;
-  const sh = (total, py, paid, remaining, prior) => { const required = Math.min(.9 * total, shMult * py), excess = paid + remaining + prior - required; return { required, excess, status: excess >= 0 ? 'met' : 'shortfall' }; };
-  const fsh = sh(f.total, t.pyFedTax, f.paidYtd, f.remaining, f.priorYear);
+  // P33-1 (T-04): no estimates are required when the tax is under the minimum (Form 1041-ES $1,000; FTB 541-ES $500)
+  const sh = (total, py, paid, remaining, prior, min) => { const required = Math.min(.9 * total, shMult * py), excess = paid + remaining + prior - required; return { required, excess, status: total < min ? 'not required' : excess >= 0 ? 'met' : 'shortfall' }; };
+  const fsh = sh(f.total, t.pyFedTax, f.paidYtd, f.remaining, f.priorYear, 1000);
   for (const k of Object.keys(f)) put('p1.fed.' + k, f[k]);
   for (const k of Object.keys(nii)) put('p1.fed.niit.' + k, nii[k]);
   for (const k of Object.keys(fsh)) put('p1.fed.safeHarbor.' + k, fsh[k]);
@@ -659,7 +708,7 @@ function compute(input, choices) {
   c.exemptionCredit = -(t.type === 'Qualified Disability Trust' ? T.caExQdt : t.type === 'Simple' ? T.caExSimple : T.caExComplex);
   c.total = Math.max(0, c.tax + c.bhst + c.exemptionCredit);
   c.paidYtd = caPaid; c.remaining = N(pl.caEst); c.priorYear = N(pl.caPriorYear); c.other = N(pl.caOther); c.payments = c.paidYtd + c.remaining + c.priorYear + c.other; c.balance = c.total - c.payments;
-  const csh = sh(c.total, t.pyCaTax, c.paidYtd, c.remaining, c.priorYear);
+  const csh = sh(c.total, t.pyCaTax, c.paidYtd, c.remaining, c.priorYear, 500);
   for (const k of Object.keys(c)) put('p1.ca.' + k, c[k]);
   for (const k of Object.keys(csh)) put('p1.ca.safeHarbor.' + k, csh[k]);
   for (const [nm, a, b] of [['totalTax', f.total, c.total], ['payments', f.payments, c.payments], ['balance', f.balance, c.balance]]) { put('p1.summary.' + nm + '.fed', a); put('p1.summary.' + nm + '.ca', b); put('p1.summary.' + nm + '.total', a + b); }
@@ -669,14 +718,23 @@ function compute(input, choices) {
   const brokerSum = k => input.broker.reduce((a, r) => a + N(r[k]), 0);
   const chk = {};
   const ok = diff => Math.abs(diff) < .005 ? 'OK' : 'Exception';
+  // P33-1 (T-08): to the cent. Equal after rounding, or no more than half a cent apart (1e-9 = float noise)
+  const same = (a, b) => xr(a, 2) === xr(b, 2) || Math.abs(a - b) <= .005 + 1e-9 ? 'OK' : 'Exception';
   chk[1] = ok(unmapped); chk[2] = ok(blankIP);
-  [['INT', 'taxableInterest'], ['USINT', 'treasuryInterest'], ['TE_CA', 'teCA'], ['TE_OS', 'teOther'], ['QDIV', 'qdiv'], ['NQDIV', 'nqdiv'], ['STCG', 'st'], ['LTCG', 'lt']].forEach(([code, bk], i) => { chk[3 + i] = ok(ytd[code] - brokerSum(bk)); });
+  [['INT', 'taxableInterest'], ['USINT', 'treasuryInterest'], ['TE_CA', 'teCA'], ['TE_OS', 'teOther'], ['QDIV', 'qdiv'], ['NQDIV', 'nqdiv'], ['STCG', 'st'], ['LTCG', 'lt']].forEach(([code, bk], i) => { chk[3 + i] = same(ytd[code], brokerSum(bk)); });
   chk[11] = ok(bens.reduce((a, b) => a + N(b.share), 0) - 1); chk[12] = ok(fidN > 0 ? 0 : 1); chk[13] = ok(k1check);
-  chk[16] = ok(dist - -bens.reduce((a, b) => a + (netByAcct[String(b.account)] || 0), 0));
+  chk[16] = same(dist, -bens.reduce((a, b) => a + (netByAcct[String(b.account)] || 0), 0));
   let exc = 0;
   for (const k of Object.keys(chk)) { put('chk.' + k, chk[k]); if (chk[k] === 'Exception') exc++; }
   put('chk.exceptions', exc); put('chk.overall', exc === 0 ? 'ALL CHECKS PASSED' : 'EXCEPTIONS - REVIEW CHK');
-  return { values: V };
+  // P33-1 (T-08): an account with entries in most months (3 or more, and 60% or more of the full months) that skips one. A review note, not an exception.
+  const missing = [], byAcct = new Map(), span = [];
+  const fullMonths = months - (new Date(Date.UTC(ya, ma, 0)).getUTCDate() === ymd(t.asOf)[2] ? 0 : 1);
+  for (let i = 0; i < fullMonths; i++) span.push(new Date(Date.UTC(yb, mb - 1 + i, 1)).toISOString().slice(0, 7));
+  for (const r of input.ledger) if (r.date) { const k = String(r.acct); if (!byAcct.has(k)) byAcct.set(k, { acct: r.acct, name: r.name, seen: new Set() }); byAcct.get(k).seen.add(r.date.slice(0, 7)); }
+  for (const a of byAcct.values()) { const n = span.filter(m => a.seen.has(m)).length; if (n >= 3 && n >= .6 * span.length && n < span.length) missing.push({ acct: a.acct, name: a.name, months: span.filter(m => !a.seen.has(m)) }); }
+  put('chk.17', missing.length ? 'Review' : 'OK');
+  return { values: V, missing };
 }
 // YTD by category from the ledger (the questions step shows it next to each projection method)
 function ytdByCode(input, categories) {
@@ -697,7 +755,7 @@ function accountList(input) {
    ================================================================================================================ */
 const STB_TEST = /[?&]stb-test(&|=|$)/.test(location.search);
 const STEPS = ['upload', 'accounts', 'questions', 'results'];
-const state = { step: 'upload', input: null, choices: null, result: null };
+const state = { step: 'upload', input: null, choices: null, result: null, sample: false };
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 const money = v => { v = Math.round(v * 100) / 100; if (Math.abs(v) < .005) v = 0; return (v < 0 ? '-' : '') + '$' + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
@@ -707,7 +765,7 @@ const mdy = iso => iso.slice(5, 7) + '/' + iso.slice(8, 10) + '/' + iso.slice(0,
 // counter (the site's GoatCounter, same rules as the main page: live host only, never under ?stb-test)
 const COUNTER = { url: '/goatcounter-count.v5.js', sri: 'sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ', endpoint: 'https://young0321.goatcounter.com/count' };
 const COUNT_ON = !STB_TEST && location.hostname === 'bookbuilder.adroitie.com';
-let converted = false;
+const converted = { real: false, sample: false };   // one event per kind, so trying the sample first doesn't hide the real projection
 function startCounter() {
   if (!COUNT_ON) return;
   const el = document.createElement('script');
@@ -716,8 +774,9 @@ function startCounter() {
   document.head.appendChild(el);
 }
 function countConverted() {
-  if (converted) return; converted = true;
-  try { if (COUNT_ON && window.goatcounter && goatcounter.count) goatcounter.count({ path: 'converted', title: 'Trust projection finished', event: true }); } catch (_) {}
+  const kind = state.sample ? 'sample' : 'real';
+  if (converted[kind]) return; converted[kind] = true;
+  try { if (COUNT_ON && window.goatcounter && goatcounter.count) goatcounter.count(state.sample ? { path: 'converted-sample', title: 'Trust sample finished', event: true } : { path: 'converted', title: 'Trust projection finished', event: true }); } catch (_) {}
 }
 
 function show(step) {
@@ -726,7 +785,7 @@ function show(step) {
   const at = STEPS.indexOf(step);
   document.querySelectorAll('#stepper li').forEach((li, i) => { li.classList.toggle('done', i < at); if (i === at) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); });
   $('btn-back').hidden = step === 'upload';
-  $('btn-restart').hidden = step !== 'results';
+  $('btn-restart').hidden = $('btn-print').hidden = step !== 'results';
   $('btn-next').hidden = step === 'results';
   $('btn-next').textContent = step === 'questions' ? 'Show the projection' : 'Continue';
   if (step === 'upload') $('btn-next').disabled = !state.input;
@@ -738,15 +797,64 @@ function show(step) {
 const MAX_BYTES = 50 * 1048576;
 async function onFile() {
   const f = $('file-input').files[0], err = $('upload-error'), okb = $('upload-ok');
-  err.hidden = true; okb.hidden = true; state.input = null; state.choices = null; state.result = null; $('btn-next').disabled = true;
+  err.hidden = true; okb.hidden = true; $('upload-warn').hidden = true; state.input = null; state.choices = null; state.result = null; state.sample = false; $('btn-next').disabled = true;
   if (!f) return;
   if (f.size > MAX_BYTES) { err.textContent = f.name + ' is ' + (f.size / 1048576).toFixed(1) + ' MB. The limit is 50 MB.'; err.hidden = false; return; }   // P30-1 (D110): refused before it is read, same limit as index.html
   try {
-    const input = await parseWorkbook(await f.arrayBuffer());
-    state.input = input; state.choices = null;
-    okb.textContent = 'Read ' + (input.trust.name || 'the trust') + ', tax year ' + input.trust.taxYear + ', data through ' + mdy(input.trust.asOf) + ': ' + input.ledger.length + ' ledger lines, ' + input.accounts.length + ' accounts.';
-    okb.hidden = false; $('btn-next').disabled = false;
+    await accept(await f.arrayBuffer());
   } catch (e) { err.textContent = e && e.message ? e.message : 'That file could not be read.'; err.hidden = false; }
+}
+async function accept(buf) {
+  const okb = $('upload-ok'), input = await parseWorkbook(buf);
+    state.input = input; state.choices = null;
+    okb.textContent = (state.sample ? 'Sample data, not a real trust. ' : '') + 'Read ' + (input.trust.name || 'the trust') + ', tax year ' + input.trust.taxYear + ', data through ' + mdy(input.trust.asOf) + ': ' + input.ledger.length + ' ledger lines, ' + input.accounts.length + ' accounts.';
+    okb.hidden = false; $('btn-next').disabled = false;
+  showWarnings('upload-warn', input.warnings);
+}
+function showWarnings(id, list) {
+  const el = $(id), MAX = 12; el.hidden = list.length === 0;
+  el.innerHTML = list.length === 0 ? '' : '<strong>' + (list.length === 1 ? '1 cell or row needs a look' : list.length + ' cells or rows need a look') + '</strong><ul>' + list.slice(0, MAX).map(w => '<li>' + esc(w) + '</li>').join('') + (list.length > MAX ? '<li>and ' + (list.length - MAX) + ' more</li>' : '') + '</ul>';
+}
+
+// ---- P33-1 (T-01): the blank template and a made-up sample trust, built here (nothing to download from a server) ----
+const xlDate = iso => ({ t: 'n', v: Math.round((Date.parse(iso + 'T00:00:00Z') - Date.UTC(1899, 11, 30)) / 864e5), z: 'mm/dd/yyyy' });
+function buildBook(sample) {
+  const S = sample, blank = n => Array.from({ length: n }, () => []), v = (label, x) => ['', label, S && x !== undefined ? x : null];
+  const info = [['Trust Information'], ['Answers go in column C. Keep the labels, tab names and headers as they are. Tax year and the as-of date are required.'], ...blank(4), ['A.  TRUST & INSTRUMENT'],
+    v('Trust name', 'Example Family Trust (made up)'), v('Federal EIN'), v('Trust type (Simple / Complex / Qualified Disability Trust)', 'Complex'), v('Tax year', 2026), v('Tax year begin date', xlDate('2026-01-01')), v('Tax year end date', xlDate('2026-12-31')),
+    v('Ledger data through (as-of date)', xlDate('2026-09-30')), [], v('Date trust became irrevocable'), v('Situs / governing law', 'California'), v('Capital gains allocated to (Principal / Income)', 'Principal'), v('Income required to be distributed currently ($)', 0),
+    v('Partnership K-1 income is passive? (Y/N)', 'Y'), v('Does a trustee materially participate in the rental activity? (Y = no NII)', 'N'), v('Bundled trustee fee \u2013 % attributable to investment advice', 0), [], v('Prior-year total tax \u2013 Federal', 2400), v('Prior-year total tax \u2013 California', 600),
+    v('Prior-year AGI', 21000), v('Capital loss carryover \u2013 short-term', 0), v('Capital loss carryover \u2013 long-term', 0), v('Rental depreciation \u2013 current year (tax)', 2400), [], ['B.  TRUSTEES'], ['', 'Name', 'State of residence', 'Individual / Corporate'],
+    S ? ['', 'Trustee One', 'CA', 'Individual'] : [], ...blank(3), ['C.  BENEFICIARIES'], ['', 'Name', 'State', 'Non-contingent (Y/N)', 'Distribution share %', 'Fed marginal rate (est.)', 'State marginal rate (est.)', 'NIIT applies (Y/N)', '', 'Ledger account for distributions', 'Fed rate on qualified dividends'],
+    S ? ['', 'Beneficiary One', 'CA', 'Y', .5, .22, .08, 'N', '', 7010, .15] : [], S ? ['', 'Beneficiary Two', 'CA', 'Y', .5, .12, .04, 'N', '', 7020, 0] : [], ...blank(4), ['D.  PLANNED PAYMENTS & DISTRIBUTIONS (rest of year)'], ['', 'Item', 'Federal', 'California'],
+    ['', 'Estimated tax payments still to be made for this tax year', S ? 600 : null, S ? 150 : null], ['', 'Prior-year overpayment applied'], ['', 'Extension / other payments'], ['', 'Additional distributions planned (total)']];
+  const led = [], add = (d, no, name, ip, rec, dis) => led.push([xlDate(d), no, name, '', ip, rec || null, dis || null, '']);
+  const accts = [[4010, 'Interest income \u2013 taxable', 'Receipt'], [4020, 'Interest \u2013 U.S. Treasury obligations', 'Receipt'], [4110, 'Dividends \u2013 qualified', 'Receipt'], [4120, 'Dividends \u2013 nonqualified', 'Receipt'], [4210, 'Capital gain/(loss) \u2013 short-term', 'Receipt'], [4220, 'Capital gain/(loss) \u2013 long-term', 'Receipt'],
+    [4310, 'Rental income', 'Receipt'], [6010, 'Trustee fees', 'Disbursement'], [6020, 'Tax preparation fees', 'Disbursement'], [6110, 'Rental operating expenses', 'Disbursement'], [6211, 'CA income tax \u2013 current-year estimates', 'Disbursement'], [7010, 'Distributions \u2013 Beneficiary One', 'Disbursement'], [7020, 'Distributions \u2013 Beneficiary Two', 'Disbursement'], [8010, 'Federal estimated tax payments', 'Disbursement']];
+  const nm = no => accts.find(a => a[0] === no)[1], L = (d, no, ip, rec, dis) => add(d, no, nm(no), ip, rec, dis);
+  if (S) {
+    for (let m = 1; m <= 9; m++) { const d = '2026-0' + m; L(d + '-01', 4310, 'I', 1800); L(d + '-12', 6110, 'I', 0, 310); L(d + '-28', 4010, 'I', 240); }
+    for (const m of [3, 6, 9]) { const d = '2026-0' + m; L(d + '-15', 4110, 'I', 1100); L(d + '-15', 4120, 'I', 180); L(d + '-20', 6010, 'I', 0, 350); L(d + '-20', 6010, 'P', 0, 350); L(d + '-25', 7010, 'I', 0, 2000); L(d + '-25', 7020, 'I', 0, 2000); }
+    for (const m of [4, 6, 9]) { L('2026-0' + m + '-15', 8010, 'P', 0, 600); L('2026-0' + m + '-15', 6211, 'P', 0, 150); }
+    L('2026-02-15', 4020, 'I', 420); L('2026-08-15', 4020, 'I', 420); L('2026-04-10', 6020, 'I', 0, 900); L('2026-05-06', 4210, 'P', 0, 650); L('2026-07-14', 4220, 'P', 5200);
+    led.sort((a, b) => a[0].v - b[0].v);
+  }
+  const head = (title, h, rows) => [[title], ...blank(5), h, ...rows];
+  const wb = XLSX.utils.book_new(), put = (name, rows, w) => { const ws = XLSX.utils.aoa_to_sheet(rows); ws['!cols'] = w.map(wch => ({ wch })); XLSX.utils.book_append_sheet(wb, ws, name); };
+  put('Trust_Info', info, [4, 62, 24, 20, 20, 22, 22, 18, 4, 30, 28]);
+  put('Ledger', head('Trust ledger: one row per receipt or disbursement, year to date, both amounts positive', ['Date', 'Account No', 'Account Name', 'Description', 'Income / Principal (I/P)', 'Receipts', 'Disbursements', 'Reference'], led), [12, 12, 40, 30, 24, 14, 14, 14]);
+  put('Broker_1099', head('Year-to-date tax summary, one row per brokerage account; losses negative', ['Custodian / account', 'Statement date', 'Taxable interest', 'U.S. Treasury interest', 'Tax-exempt \u2013 CA', 'Tax-exempt \u2013 other states', 'Qualified dividends', 'Nonqualified dividends', 'ST gain/(loss)', 'LT gain/(loss)', 'Foreign tax paid'],
+    S ? [['Example Brokerage (made up)', xlDate('2026-09-30'), 2160, 840, 0, 0, 3300, 540, -650, 5200, 0]] : []), [30, 16, 18, 22, 18, 26, 20, 22, 16, 16, 18]);
+  put('Chart_of_Accounts', head('Every ledger account', ['Account No', 'Account Name', 'Type (Receipt / Disbursement)', 'Your note'], S ? accts : []), [12, 44, 30, 24]);
+  return XLSX.write(wb, { type: 'array', bookType: 'xlsx', compression: true });
+}
+function saveBook(sample) {
+  const url = URL.createObjectURL(new Blob([buildBook(sample)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })), a = document.createElement('a');
+  a.href = url; a.download = sample ? 'trust-sample.xlsx' : 'trust-template.xlsx'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+async function trySample() {
+  $('file-input').value = ''; await onFile(); state.sample = true;
+  try { await accept(buildBook(true)); } catch (e) { $('upload-error').textContent = 'The sample could not be loaded.'; $('upload-error').hidden = false; }
 }
 
 // ---- accounts ----
@@ -754,7 +862,7 @@ const catOptions = sel => '<option value="">Not mapped (leave out)</option>' + C
 function initChoices() {
   const inp = state.input, accts = accountList(inp), categories = {};
   for (const a of accts) categories[String(a.no)] = suggestCategory(a.no, a.name);
-  state.choices = { categories, caPaymentAccount: suggestCaAccount(accts), methods: defaultMethods(), sec68: 'Y', bundledFeePct: inp.trust.bundledFeePct, additionalDistributions: inp.planned.additionalDistributions,
+  state.choices = { categories, caPaymentAccount: suggestCaAccount(accts), methods: defaultMethods(), sec68: TT[inp.trust.taxYear].s68 ? 'Y' : 'N', bundledFeePct: inp.trust.bundledFeePct, additionalDistributions: inp.planned.additionalDistributions,
     planned: { fedEst: inp.planned.fedEst, caEst: inp.planned.caEst, fedPriorYear: inp.planned.fedPriorYear, caPriorYear: inp.planned.caPriorYear, fedOther: inp.planned.fedOther, caOther: inp.planned.caOther } };
   state.sugg = Object.assign({}, categories);
   renderAccounts(accts); renderQuestionsFromChoices();
@@ -797,6 +905,7 @@ function buildMethodRows() {
 function renderQuestionsFromChoices() {
   const ch = state.choices;
   for (const c of PROJECTED) { $('method-' + c).value = ch.methods[c].method; $('manual-' + c).value = String(ch.methods[c].amount); $('mw-' + c).hidden = ch.methods[c].method !== 'Manual'; }
+  $('sec68-field').hidden = !TT[state.input.trust.taxYear].s68;   // P33-1 (T-05): the limit starts in 2026
   $('sec68').value = ch.sec68; $('bundled-fee').value = String(+(ch.bundledFeePct * 100).toFixed(6)); $('add-dist').value = String(ch.additionalDistributions);
   const p = ch.planned;
   [['plan-fed-est', p.fedEst], ['plan-ca-est', p.caEst], ['plan-fed-py', p.fedPriorYear], ['plan-ca-py', p.caPriorYear], ['plan-fed-other', p.fedOther], ['plan-ca-other', p.caOther]].forEach(([id, v]) => { $(id).value = String(v); });
@@ -826,7 +935,7 @@ const CHK_LABEL = { 1: 'Ledger lines with an unmapped account', 2: 'Ledger lines
 let V = {};
 function fmt(k, v) {
   if (k === 'dni1.election.deadline') return mdy(v);
-  if (/safeHarbor\.status$/.test(k)) return v === 'met' ? 'Met' : 'Shortfall';
+  if (/safeHarbor\.status$/.test(k)) return v === 'met' ? 'Met' : v === 'not required' ? 'Not required' : 'Shortfall';
   if (/(shareCarriedOut|caPct)$/.test(k)) return pct(v);
   return money(v);
 }
@@ -839,7 +948,8 @@ function table(caption, cols, rows) {
 }
 function renderResults() {
   V = state.result.values; const t = state.input.trust;
-  const bal = V['p1.summary.balance.total'];
+  const bal = V['p1.summary.balance.total'], missing = state.result.missing;
+  showWarnings('res-warn', state.input.warnings);
   $('chk-warning').hidden = V['chk.exceptions'] === 0;
   $('chk-warning').textContent = V['chk.exceptions'] === 0 ? '' : 'Some data checks need review (' + V['chk.exceptions'] + '). The projection is still shown below, but check the list at the end before relying on it.';
   $('res-summary').innerHTML = '<div class="headline"><p>' + (bal >= 0 ? 'Projected balance due: ' : 'Projected overpayment: ') + esc(money(Math.abs(bal))) + '</p><p>' + esc(t.name || 'Trust') + ', tax year ' + t.taxYear + ', data through ' + mdy(t.asOf) + ' (' + V['setup.months'] + ' months of actual data).</p></div>' +
@@ -856,7 +966,7 @@ function renderResults() {
     { ln: 'L23', label: 'Taxable income', total: true, keys: ['t1.fed.L23', null, 't1.ca.L23'] },
     { sub: 'Memo' },
     { label: 'Qualified dividends (gross)', keys: ['t1.memo.qdiv', null, null] }, { label: 'Tax-exempt interest', keys: ['t1.memo.teInt.fed', null, 't1.memo.teInt.ca'] },
-    { label: 'Trust AGI for NIIT (L17 less L18)', keys: ['t1.memo.niitAgi', null, null] }, { label: 'California taxable share (residency)', keys: [null, null, 't1.memo.caPct'] },
+    { label: 'Trust AGI for NIIT (L17 less L18 and L21)', keys: ['t1.memo.niitAgi', null, null] }, { label: 'California taxable share (residency)', keys: [null, null, 't1.memo.caPct'] },
     { label: 'California taxable income attributable to California', keys: [null, null, 't1.memo.caIncomeInCA'] }]);
   const D = (ln, label, key, o) => Object.assign({ ln, label, keys: [`dni1.fed.${key}`, `dni1.ca.${key}`] }, o || {});
   $('res-dni1').innerHTML = table('DNI-1 Distributable net income and distribution deduction (Schedule B)', ['Federal', 'California'], [
@@ -887,7 +997,8 @@ function renderResults() {
     { sub: 'Family view' },
     R('Trust tax (federal and California)', 'p1.family.trustTax'), R('Estimated beneficiary tax on K-1 income', 'p1.family.beneficiaryTax'), R('Combined family tax', 'p1.family.combined', { total: true })]);
   const allOk = V['chk.overall'] === 'ALL CHECKS PASSED';
-  $('res-chk').innerHTML = '<h3>CHK Data checks</h3><ul class="chk">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 16].map(n => '<li><span>' + n + '. ' + esc(CHK_LABEL[n]) + '</span><span class="badge ' + (V['chk.' + n] === 'OK' ? 'ok' : 'bad') + '" data-ref="chk.' + n + '">' + V['chk.' + n] + '</span></li>').join('') + '</ul>' +
+  $('res-chk').innerHTML = '<h3>CHK Data checks</h3><ul class="chk">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 16].map(n => '<li><span>' + n + '. ' + esc(CHK_LABEL[n]) + '</span><span class="badge ' + (V['chk.' + n] === 'OK' ? 'ok' : 'bad') + '" data-ref="chk.' + n + '">' + V['chk.' + n] + '</span></li>').join('') +
+    '<li><span>17. Accounts with a missing month' + (missing.length ? ': ' + missing.map(a => esc(a.acct + ' ' + a.name) + ' (' + a.months.map(m => m.slice(5) + '/' + m.slice(0, 4)).join(', ') + ')').join('; ') : '') + '</span><span class="badge ' + (missing.length ? 'bad' : 'ok') + '" data-ref="chk.17">' + V['chk.17'] + '</span></li></ul>' +
     '<p><strong data-ref="chk.overall">' + (allOk ? 'All checks passed' : 'Exceptions - review the failing checks') + '</strong></p>';
 }
 
@@ -908,13 +1019,17 @@ function next() {
   }
 }
 function back() { const i = STEPS.indexOf(state.step); if (i > 0) { if (state.step === 'questions') readQuestions(); show(STEPS[i - 1]); } }
-function restart() { $('file-input').value = ''; state.input = null; state.choices = null; state.result = null; $('upload-error').hidden = true; $('upload-ok').hidden = true; show('upload'); $('file-input').focus(); }
+function restart() { $('file-input').value = ''; state.input = null; state.choices = null; state.result = null; state.sample = false; $('upload-error').hidden = true; $('upload-ok').hidden = true; $('upload-warn').hidden = true; show('upload'); $('file-input').focus(); }
 
 buildMethodRows();
 $('file-input').addEventListener('change', onFile);
 $('btn-next').addEventListener('click', next);
 $('btn-back').addEventListener('click', back);
 $('btn-restart').addEventListener('click', restart);
+$('btn-print').addEventListener('click', () => window.print());
+$('btn-template').addEventListener('click', () => saveBook(false));
+$('btn-sample-file').addEventListener('click', () => saveBook(true));
+$('btn-sample').addEventListener('click', trySample);
 $('btn-accept-suggestions').addEventListener('click', () => {
   document.querySelectorAll('#acct-list select').forEach(s => { const sg = state.sugg[s.id.slice(4)]; if (!s.value && sg) s.value = sg; acctTag(s.id.slice(4)); });
   noteMapped();
