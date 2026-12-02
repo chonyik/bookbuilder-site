@@ -765,19 +765,23 @@ const mdy = iso => iso.slice(5, 7) + '/' + iso.slice(8, 10) + '/' + iso.slice(0,
 // counter (the site's GoatCounter, same rules as the main page: live host only, never under ?stb-test)
 const COUNTER = { url: '/goatcounter-count.v5.js', sri: 'sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ', endpoint: 'https://young0321.goatcounter.com/count' };
 const COUNT_ON = !STB_TEST && location.hostname === 'bookbuilder.adroitie.com';
-const converted = { real: false, sample: false };   // one event per kind, so trying the sample first doesn't hide the real projection
+const converted = { real: false, sample: false };   // one event per kind, so trying the sample first doesn't hide the real projection; set only once the event is really sent
+const pending = { real: false, sample: false };   // reached the results before count.js loaded: sent when it does
 function startCounter() {
   if (!COUNT_ON) return;
   const el = document.createElement('script');
   el.src = COUNTER.url; el.async = true; el.integrity = COUNTER.sri; el.crossOrigin = 'anonymous';
   el.dataset.goatcounter = COUNTER.endpoint; el.dataset.goatcounterSettings = '{"no_events":true}';
+  el.addEventListener('load', () => { for (const k of ['real', 'sample']) if (pending[k]) sendConverted(k); });
   document.head.appendChild(el);
 }
-function countConverted() {
-  const kind = state.sample ? 'sample' : 'real';
-  if (converted[kind]) return; converted[kind] = true;
-  try { if (COUNT_ON && window.goatcounter && goatcounter.count) goatcounter.count(state.sample ? { path: 'converted-sample', title: 'Trust sample finished', event: true } : { path: 'converted', title: 'Trust projection finished', event: true }); } catch (_) {}
+function sendConverted(kind) {
+  if (converted[kind]) return;
+  if (!(COUNT_ON && window.goatcounter && goatcounter.count)) { pending[kind] = true; return; }
+  converted[kind] = true; pending[kind] = false;
+  try { goatcounter.count(kind === 'sample' ? { path: 'converted-sample', title: 'Trust sample finished', event: true } : { path: 'converted', title: 'Trust projection finished', event: true }); } catch (_) {}
 }
+function countConverted() { sendConverted(state.sample ? 'sample' : 'real'); }
 
 function show(step) {
   state.step = step;

@@ -19,14 +19,6 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://bookbuilder.adroitie.com/#website","name":"BookBuilder Lite","alternateName":"Statements to Books","url":"https://bookbuilder.adroitie.com/","publisher":{"@id":"https://adroitie.com/#org"}},{"@type":"Organization","@id":"https://adroitie.com/#org","name":"Adroitie","url":"https://adroitie.com/"},{"@type":"WebApplication","name":"BookBuilder Lite","alternateName":"Statements to Books","url":"https://bookbuilder.adroitie.com/","applicationCategory":"FinanceApplication","operatingSystem":"Any (web browser)","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Turn bank and credit-card statements (PDF, CSV or Excel files) into one Excel workbook with a general ledger, trial balance, income statement, balance sheet and Schedule C. Files are read in your browser and never uploaded.","publisher":{"@id":"https://adroitie.com/#org"}}]}</script>
 <title>BookBuilder Lite: bank statements to an Excel general ledger</title>
 <link rel="canonical" href="https://bookbuilder.adroitie.com/">
-<script>
-/* P16-1 (D91): one public URL. The old GitHub Pages mirror sends visitors to the live host, #hash kept; every other host
-   (the live site, claude.ai, the gate's localhost / 127.0.0.1) stays. Runs before the font requests. Static hosts open
-   <body> before this fragment (D90) and search engines read rel=canonical only in <head>, so the link moves there. */
-const canonTarget = (host, hash) => host === 'amos843.github.io' ? 'https://bookbuilder.adroitie.com/' + (hash || '') : null;
-{ const t = canonTarget(location.hostname, location.hash); if (t) location.replace(t); }
-document.head.appendChild(document.querySelector('link[rel="canonical"]'));
-</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
@@ -2405,7 +2397,7 @@ main { padding-block: 24px 120px; }
     if (h >= 0) src.mapNotes.unshift(`Using row ${src.rowNo[h]} as column names.`);
   }
 
-  // Remove with undo (no confirm() in the artifact frame).
+  // Remove with undo (never a confirm() dialog).
   let toastUndo = null, toastTimer = 0;
   function removeSource(id) {
     const i = state.sources.findIndex(s => s.id === id);
@@ -3251,9 +3243,9 @@ main { padding-block: 24px 120px; }
   async function saveSetup() {
     const tab = state.review.tab, { data, left } = setupData();
     const name = `stb-setup-${data.saved}.json`;
-    const r = await saveBlob(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }), name, { again: 'Save setup file' });
-    const note = r.kind === 'ok' ? ` It holds ${plural(data.accounts.length, 'account')} and ${plural(data.rules.length, 'rule')}.` + (left ? ` ${plural(left, 'rule')} that point at a file's own account or have no pattern ${left === 1 ? 'was' : 'were'} left out.` : '') : '';
-    setMsg(tab, r.kind === 'ok' ? 'ok' : r.kind === 'bad' ? 'err' : 'warn', r.text + note);
+    const text = saveBlob(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }), name);
+    const note = ` It holds ${plural(data.accounts.length, 'account')} and ${plural(data.rules.length, 'rule')}.` + (left ? ` ${plural(left, 'rule')} that point at a file's own account or have no pattern ${left === 1 ? 'was' : 'were'} left out.` : '');
+    setMsg(tab, 'ok', text + note);
     renderReview();
   }
   async function openSetupFile(file) {
@@ -4513,20 +4505,12 @@ main { padding-block: 24px 120px; }
   const workbookName = J => { const co = companySlug(state.company); return `Books_${co ? co + '_' : ''}${J.first || 'empty'}_${J.last || 'empty'}.xlsx`; };
 
   // ---------- Export step UI ----------
-  // `downloads` resolves to null when this view can't save files (no claude.ai host, not granted); the blob link is the fallback.
-  let dlCap = null;
-  function downloadsCap() {
-    if (!dlCap) dlCap = window.claude && typeof window.claude.use === 'function'
-      ? Promise.resolve().then(() => window.claude.use('downloads')).catch(() => null) : Promise.resolve(null);
-    return dlCap;
-  }
   function prepareExport() {
     const J = buildJournal();
     clearTimeout(expTimer);
     state.exp = { J, B: booksOf(J), busy: false, status: state.exp && !state.exp.busy ? state.exp.status : null };
     renderExport();
     loadLib('exceljs').catch(() => {});   // warm up so the click is quick; a failure is reported on the click
-    downloadsCap();
   }
   const balancedHtml = v => v === 0 ? '<span class="ok-t">Balanced</span>' : `<span class="bad-t">Off by ${fmtCents(Math.abs(v))}</span>`;
   function renderExport() {
@@ -4616,28 +4600,12 @@ main { padding-block: 24px 120px; }
         const buf = await buildWorkbook(X.J, X.B);
         blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
       } catch (err) { setDl('bad', (err && err.message) || 'The workbook could not be built.'); return; }
-      const r = await saveBlob(blob, name, { again: 'Download workbook', tooLarge: 'The workbook is too large to save here. Try fewer statements at a time.' });
-      setDl(r.kind, r.text);
-      if (r.kind === 'ok') countConverted();   // P26-1: a saved workbook counts once; a cancelled save doesn't
+      setDl('ok', saveBlob(blob, name));
+      countConverted();   // P26-1: a downloaded workbook counts once
     } finally { X.busy = false; render(); }
   }
-  // Save a file through the downloads capability, else a blob link (P4-6; shared with the setup file since P6-3).
-  // → { kind: 'ok'|'muted'|'warn'|'bad', text } for a status line. A declined prompt is never retried on its own.
-  async function saveBlob(blob, name, { again, tooLarge = 'The file is too large to save here.' } = {}) {
-    const fallback = () => { blobDownload(blob, name); return { kind: 'ok', text: `Downloaded ${name}. If it didn't appear, check your browser's downloads.` }; };
-    const dl = await downloadsCap();
-    if (!dl) return fallback();
-    try {
-      await dl.save({ filename: name, data: blob });
-      return { kind: 'ok', text: `Saved ${name}.` };
-    } catch (e) {
-      const code = e && e.code;
-      if (code === 'declined') return { kind: 'muted', text: `Download cancelled. Select ${again} to try again.` };
-      if (code === 'rate_limited') return { kind: 'warn', text: 'A save prompt is already open. Answer it, then try again.' };
-      if (code === 'too_large') return { kind: 'bad', text: tooLarge };
-      return fallback();   // unavailable, not granted, …
-    }
-  }
+  // Save a file as a browser download (a blob link; shared by the workbook and the setup file). → the status line's text.
+  function saveBlob(blob, name) { blobDownload(blob, name); return `Downloaded ${name}. If it didn't appear, check your browser's downloads.`; }
 
   // ---------- Workbook (P4-3 … P4-5) ----------
   // ExcelJS, live formulas. GL is the source table; TB = SUMIFS on the GL; IS/BS = SUMIFS on the TB; names = INDEX/MATCH on the COA
@@ -5133,7 +5101,7 @@ main { padding-block: 24px 120px; }
   }
 
   // Test hook: only when the page URL carries ?stb-test (the test harness). The published page exposes nothing (D38).
-  if (STB_TEST) window.__stb = { get booksOfRuns() { return booksOfRuns; }, get catPlanRuns() { return catPlanRuns; }, APP_VERSION, canonTarget, state, commitRules, crossChecks, fileHash, go, STEPS, render, addFiles, detectKind, decodeText, tidyGrid, detectHeader, autoMap, validateMap, looksDate, looksMoney, parseMoney, parseDate, fmtCents, buildTxns, reconcile, autoBalances,
+  if (STB_TEST) window.__stb = { get booksOfRuns() { return booksOfRuns; }, get catPlanRuns() { return catPlanRuns; }, APP_VERSION, state, commitRules, crossChecks, fileHash, go, STEPS, render, addFiles, detectKind, decodeText, tidyGrid, detectHeader, autoMap, validateMap, looksDate, looksMoney, parseMoney, parseDate, fmtCents, buildTxns, reconcile, autoBalances,
     loadPdfjs, pdfLines, parsePdfLines, parsePdfSource, applyPdfSigns, resolvePdfSign, sectionOf, isPdfMoney, isPdfDate, pdfDate, statementPeriod,
     syncSourceAccounts, coaAdd, coaEdit, coaDelete, taxLineOf, SCHED_LINES, DEFAULT_COA, compileRule, normDesc, categorize, matchTransfers, assignTxns, unlinkPair, reviewStats, filteredTxns, renderReview, renderCategorize, suggestPattern,
     buildJournal, booksOf, buildWorkbook, downloadWorkbook, prepareExport, workbookName, SHEET,
