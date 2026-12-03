@@ -8,7 +8,7 @@
 <meta name="description" content="Bank statements (PDF, CSV, Excel) to an Excel general ledger, trial balance, income statement, balance sheet and Schedule C. Free, no sign-up, never uploaded.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="BookBuilder Lite">
-<meta property="og:title" content="Bank statements to an Excel general ledger and Schedule C">
+<meta property="og:title" content="Bank statements to an Excel general ledger - BookBuilder Lite">
 <meta property="og:description" content="Bank statements (PDF, CSV, Excel) to an Excel general ledger, trial balance, income statement, balance sheet and Schedule C. Free, no sign-up, never uploaded.">
 <meta property="og:url" content="https://bookbuilder.adroitie.com/">
 <meta property="og:image" content="https://bookbuilder.adroitie.com/og-image.png">
@@ -16,68 +16,103 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="BookBuilder Lite: bank statements to an Excel general ledger, trial balance, income statement, balance sheet and Schedule C. Free, no sign-up, files never uploaded.">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Bank statements to an Excel general ledger - BookBuilder Lite">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://bookbuilder.adroitie.com/#website","name":"BookBuilder Lite","alternateName":"Statements to Books","url":"https://bookbuilder.adroitie.com/","publisher":{"@id":"https://adroitie.com/#org"}},{"@type":"Organization","@id":"https://adroitie.com/#org","name":"Adroitie","url":"https://adroitie.com/"},{"@type":"WebApplication","name":"BookBuilder Lite","alternateName":"Statements to Books","url":"https://bookbuilder.adroitie.com/","applicationCategory":"FinanceApplication","operatingSystem":"Any (web browser)","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Turn bank and credit-card statements (PDF, CSV or Excel files) into one Excel workbook with a general ledger, trial balance, income statement, balance sheet and Schedule C. Files are read in your browser and never uploaded.","publisher":{"@id":"https://adroitie.com/#org"}}]}</script>
-<title>BookBuilder Lite: bank statements to an Excel general ledger</title>
+<title>Bank statements to an Excel general ledger - BookBuilder Lite</title>
 <link rel="canonical" href="https://bookbuilder.adroitie.com/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Teko:wght@600&family=Ubuntu:wght@400;500;700&display=swap">
 <style>
-/* Layout: app header + 4-step stepper, one panel per step, sticky action bar at the bottom. Max 1080px column. */
+/* Design tokens of both tools: the one place a colour or a font family is written as a literal (adroitie.com's look, decided 2026-12-02). */
 :root {
-  --bg: #f4f6f9;
+  --bg: #f8f8f8;
   --surface: #ffffff;
-  --surface-2: #eef2f7;
-  --line: #d9e0ea;
-  --control-line: #7d8ba0;   /* control boundaries: >=3:1 vs --surface, --bg, --surface-2 (WCAG 1.4.11); --line stays for dividers */
-  --fg: #16202f;
-  --muted: #5a6679;
-  --accent: #1d5fc4;
+  --surface-2: #eeeeee;
+  --bar: #e5e5e5;                /* the header bar */
+  --line: #dcdcdc;
+  --control-line: #757b87;       /* control boundaries: >=3:1 vs --surface, --bg, --surface-2 (WCAG 1.4.11); --line stays for dividers */
+  --fg: #212121;
+  --muted: #595f6b;
+  --accent: #14213d;
   --accent-fg: #ffffff;
-  --accent-soft: #e3edfb;
+  --accent-soft: #e6e9f0;
   --ok: #17784a;
   --ok-soft: #e2f3ea;
   --warn: #9a5a06;
   --warn-soft: #fbf0dc;
   --bad: #b42318;
   --bad-soft: #fbe6e4;
-  --focus: #1d5fc4;
-  --shadow: 0 1px 2px rgba(22, 32, 47, .06), 0 2px 8px rgba(22, 32, 47, .05);
+  --focus: #14213d;
+  --th-bg: #14213d;              /* table header cells */
+  --th-fg: #ffffff;
+  --shadow: 0 1px 2px rgba(20, 33, 61, .06), 0 2px 8px rgba(20, 33, 61, .05);
   --scrim: rgba(13, 19, 29, .45);              /* dialog backdrop */
   --shadow-lg: 0 12px 40px rgba(0, 0, 0, .25);   /* help dialog */
   --shadow-toast: 0 4px 16px rgba(0, 0, 0, .2);
   --shadow-thumb: 0 1px 2px rgba(0, 0, 0, .25);  /* switch thumb */
 
-  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-head: "Teko", "Ubuntu", system-ui, sans-serif;
+  --font-body: "Ubuntu", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
 
-  --fs-xs: .75rem; --fs-sm: .875rem; --fs-md: 1rem; --fs-lg: 1.25rem; --fs-xl: 1.5rem;
-  --r: 8px;
+  --fs-xs: .75rem; --fs-sm: .875rem; --fs-md: 1rem; --fs-lg: 1.25rem; --fs-xl: 1.5rem; --fs-2xl: 2.25rem;
+  --r: 6px;
+  --r-card: 12px;
   --gutter: 16px;
+  color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0d131d; --surface: #151d2a; --surface-2: #1b2535; --line: #2a3649; --control-line: #5f7088;
-    --fg: #e4e9f1; --muted: #98a4b7;
-    --accent: #6ea4ff; --accent-fg: #0d131d; --accent-soft: #1b2c48;
+    --bg: #0b1322; --surface: #14213d; --surface-2: #1c2b4d; --bar: #0f1a31; --line: #2c3c61; --control-line: #7183a8;
+    --fg: #e8ebf2; --muted: #a9b4c8;
+    --accent: #e5e5e5; --accent-fg: #14213d; --accent-soft: #243457;
     --ok: #5cc98f; --ok-soft: #15311f; --warn: #f0b252; --warn-soft: #36280f;
-    --bad: #ff8a80; --bad-soft: #3a1917; --focus: #6ea4ff;
+    --bad: #ff8a80; --bad-soft: #3a1917; --focus: #e5e5e5;
+    --th-bg: #1c2b4d; --th-fg: #e8ebf2;
     --shadow: 0 1px 2px rgba(0, 0, 0, .4);
     --scrim: rgba(13, 19, 29, .45); --shadow-lg: 0 12px 40px rgba(0, 0, 0, .25); --shadow-toast: 0 4px 16px rgba(0, 0, 0, .2); --shadow-thumb: 0 1px 2px rgba(0, 0, 0, .25);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0d131d; --surface: #151d2a; --surface-2: #1b2535; --line: #2a3649; --control-line: #5f7088;
-  --fg: #e4e9f1; --muted: #98a4b7;
-  --accent: #6ea4ff; --accent-fg: #0d131d; --accent-soft: #1b2c48;
+  --bg: #0b1322; --surface: #14213d; --surface-2: #1c2b4d; --bar: #0f1a31; --line: #2c3c61; --control-line: #7183a8;
+  --fg: #e8ebf2; --muted: #a9b4c8;
+  --accent: #e5e5e5; --accent-fg: #14213d; --accent-soft: #243457;
   --ok: #5cc98f; --ok-soft: #15311f; --warn: #f0b252; --warn-soft: #36280f;
-  --bad: #ff8a80; --bad-soft: #3a1917; --focus: #6ea4ff;
+  --bad: #ff8a80; --bad-soft: #3a1917; --focus: #e5e5e5;
+  --th-bg: #1c2b4d; --th-fg: #e8ebf2;
   --shadow: 0 1px 2px rgba(0, 0, 0, .4);
   --scrim: rgba(13, 19, 29, .45); --shadow-lg: 0 12px 40px rgba(0, 0, 0, .25); --shadow-toast: 0 4px 16px rgba(0, 0, 0, .2); --shadow-thumb: 0 1px 2px rgba(0, 0, 0, .25);
   color-scheme: dark;
 }
+/* The "How it works" dialog and the About section of both tools: one part, so the two cannot drift (2026-12-03). Tokens only. */
+#help { width: min(640px, calc(100% - 32px)); max-height: min(85vh, 760px); overflow: auto; padding: 0; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface); color: var(--fg); box-shadow: var(--shadow-lg); }
+#help::backdrop { background: var(--scrim); }
+.help-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 24px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--surface); }
+.help-head h2 { font-family: var(--font-body); font-size: var(--fs-lg); font-weight: 700; letter-spacing: 0; line-height: 1.25; }   /* Ubuntu, not Teko: it is under 24px */
+#help-close { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 6px; border: 1px solid transparent; background: none; color: inherit; cursor: pointer; }
+#help-close:hover { background: var(--surface-2); border-color: var(--line); }
+#help-close svg { width: 16px; height: 16px; }
+.help-body { padding: 20px 24px 28px; display: grid; gap: 16px; font-size: var(--fs-md); line-height: 1.55; }
+.help-body > p, .help-body li { max-width: 65ch; }
+.help-lead { color: var(--muted); }
+.help-body h3 { font-size: var(--fs-md); font-weight: 700; margin-top: 12px; padding-top: 20px; border-top: 1px solid var(--line); }   /* a rule and space between the how-to sections */
+.help-body ol, .help-body ul { margin: 0; padding-left: 1.5rem; display: grid; gap: 12px; }
+.help-body ul { padding-left: 1.25rem; }
+.help-steps li::marker { font-weight: 700; color: var(--accent); }
+#help a, .about a { color: var(--accent); text-underline-offset: 2px; }
 
+/* About: a calm grid of short blocks, two columns from 900px, one below */
+.about { margin-top: 16px; padding-top: 28px; border-top: 1px solid var(--line); display: grid; gap: 20px; }
+.about h2 { font-family: var(--font-head); font-size: 1.75rem; font-weight: 600; letter-spacing: 0; line-height: 1.1; }   /* Teko at 28px: never under 24px */
+.about-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px 48px; align-items: start; }
+.about-block { display: grid; gap: 8px; min-width: 0; align-content: start; }
+.about-block h3 { font-size: var(--fs-md); font-weight: 700; }
+.about-block p { max-width: 65ch; font-size: var(--fs-sm); line-height: 1.6; }
+@media (min-width: 900px) { .about-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { #help-close { width: 44px; height: 44px; } .help-head { padding: 10px 16px; } .help-body { padding: 16px 16px 24px; } }
+/* Layout: app header + 4-step stepper, one panel per step, sticky action bar at the bottom. Max 1080px column. */
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { min-height: 100%; }
@@ -102,36 +137,27 @@ button, input, select { font: inherit; color: inherit; }
 .wrap { max-width: 1080px; margin: 0 auto; padding-inline: var(--gutter); }
 
 /* Header */
-.app-header { background: var(--surface); border-bottom: 1px solid var(--line); }
-.app-header .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding-block: 14px; }
-.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.brand-mark {
-  width: 30px; height: 30px; border-radius: 6px; flex: none;
-  background: var(--accent); color: var(--accent-fg);
-  display: grid; place-items: center; font-weight: 700; font-size: var(--fs-sm);
-}
-.brand h1 { font-size: var(--fs-lg); font-weight: 600; letter-spacing: -.01em; }
+.app-header { background: var(--bar); }
+.app-header .wrap { display: flex; align-items: center; gap: 8px 24px; padding-block: 12px; }
+.head-main { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; flex: 1 1 auto; min-width: 0; }   /* brand, tool links and actions wrap among themselves; the logo never moves */
+.brand { display: inline-flex; align-items: center; min-height: 44px; min-width: 0; }
+.brand-name, .panel-head :is(h1, h2) { font-family: var(--font-head); font-weight: 600; letter-spacing: 0; line-height: 1.1; }   /* Teko: only the brand and the screen headings, always 24px or more */
+.brand-name { font-size: 1.75rem; color: var(--accent); }   /* the header name: a plain element, not a heading and not a link (the Upload heading is the h1) */
+.adroitie { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
+.adroitie img { display: block; height: 40px; width: auto; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .adroitie img { filter: invert(1); } }   /* the PNG is black on transparent */
+:root[data-theme="dark"] .adroitie img { filter: invert(1); }
 .privacy {
   display: inline-flex; align-items: center; gap: 6px;
   font-size: var(--fs-xs); color: var(--ok); background: var(--ok-soft);
   padding: 4px 10px; border-radius: 999px; font-weight: 500;
 }
 .privacy svg { width: 12px; height: 12px; flex: none; }
-.head-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-
-/* Help dialog (P5-5) */
-#help { width: min(640px, calc(100% - 32px)); max-height: min(85vh, 760px); overflow: auto; padding: 0; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); color: var(--fg); box-shadow: var(--shadow-lg); }
-#help::backdrop { background: var(--scrim); }
-.help-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--surface); }
-.help-head h2 { font-size: var(--fs-lg); font-weight: 600; }
-.help-body { padding: 16px; display: grid; gap: 12px; font-size: var(--fs-sm); }
-.help-body h3 { font-size: var(--fs-md); font-weight: 600; margin-top: 4px; }
-.help-body ol, .help-body ul { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
-.help-body p { max-width: 65ch; }
+.head-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-left: auto; }
 
 /* Stepper */
 .stepper-bar { background: var(--surface); border-bottom: 1px solid var(--line); }
-.stepper { list-style: none; margin: 0; padding-block: 12px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }   /* P14-2 (D84): 5 steps */
+.stepper { list-style: none; margin: 0; padding-block: 12px; display: grid; grid-template-columns: repeat(5, minmax(max-content, 1fr)); gap: 4px; }   /* P14-2 (D84): 5 steps; a shown step is never narrower than its name and hint, the empty tracks give way */
 .step { position: relative; min-width: 0; }
 .step-btn {
   width: 100%; display: flex; align-items: center; gap: 10px;
@@ -141,13 +167,13 @@ button, input, select { font: inherit; color: inherit; }
 .step-btn:not(:disabled):hover .step-name { color: var(--accent); }
 .step-dot {
   flex: none; width: 30px; height: 30px; border-radius: 50%;
-  display: grid; place-items: center; font-size: var(--fs-sm); font-weight: 600;
+  display: grid; place-items: center; font-size: var(--fs-sm); font-weight: 500;
   border: 2px solid var(--line); background: var(--surface); color: var(--muted);
   position: relative; z-index: 1;
 }
 .step-dot svg { width: 14px; height: 14px; }
 .step-text { display: flex; flex-direction: column; min-width: 0; }
-.step-name { font-size: var(--fs-sm); font-weight: 600; color: var(--fg); }
+.step-name { font-size: var(--fs-sm); font-weight: 500; color: var(--fg); }
 .step-hint { font-size: var(--fs-xs); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .step.is-current .step-dot { border-color: var(--accent); background: var(--accent); color: var(--accent-fg); }
 .step.is-done .step-dot { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
@@ -158,23 +184,24 @@ button, input, select { font: inherit; color: inherit; }
 main { padding-block: 24px 120px; }
 .panel { display: grid; gap: 20px; }
 .panel-head { display: grid; gap: 4px; }
-.panel-head h2 { font-size: var(--fs-xl); font-weight: 600; letter-spacing: -.01em; }
+.panel-head :is(h1, h2) { font-size: var(--fs-2xl); }
 .panel-head p { color: var(--muted); max-width: 65ch; }
+.panel-head p.lead-free { color: var(--accent); font-weight: 700; font-size: var(--fs-md); }   /* the lead line: free and private, in the brand colour */
 /* P10-2: what you get, shown only while the statement list is empty */
 .points { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 28px; }
 .points li { display: grid; grid-template-columns: 20px minmax(0, 1fr); column-gap: 10px; row-gap: 2px; align-content: start; font-size: var(--fs-sm); }
 .points svg { width: 20px; height: 20px; color: var(--accent); grid-row: span 2; margin-top: 1px; }
-.points b { font-weight: 600; color: var(--fg); }
+.points b { font-weight: 700; color: var(--fg); }
 .points span { color: var(--muted); }
 .app-foot { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: var(--fs-xs); color: var(--muted); }
 .app-foot a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }   /* P23-2: the publisher link */
 .app-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; }   /* P28-1: Privacy, Terms, Contact */
 .foot-links { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--shadow); }
 
 .dropzone {
-  border: 2px dashed var(--control-line); border-radius: var(--r); background: var(--surface);
+  border: 2px dashed var(--control-line); border-radius: var(--r-card); background: var(--surface);
   padding: 36px 20px; display: grid; justify-items: center; gap: 12px; text-align: center;
 }
 .dropzone.is-over { border-color: var(--accent); background: var(--accent-soft); }
@@ -185,22 +212,22 @@ main { padding-block: 24px 120px; }
 .types { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .chip {
   font-family: var(--font-mono); font-size: var(--fs-xs); font-weight: 500;
-  padding: 2px 8px; border-radius: 4px; background: var(--surface-2); color: var(--muted); border: 1px solid var(--line);
+  padding: 2px 8px; border-radius: var(--r); background: var(--surface-2); color: var(--muted); border: 1px solid var(--line);
 }
 
 .empty {
   display: grid; gap: 6px; padding: 28px 20px; text-align: center; color: var(--muted); font-size: var(--fs-sm);
 }
-.empty strong { color: var(--fg); font-size: var(--fs-md); font-weight: 600; }
+.empty strong { color: var(--fg); font-size: var(--fs-md); font-weight: 700; }
 
 .list-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
-.list-head h3 { font-size: var(--fs-md); font-weight: 600; }
+.list-head h3 { font-size: var(--fs-md); font-weight: 700; }
 .list-head span { font-size: var(--fs-xs); color: var(--muted); }
 
 /* Buttons */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  min-height: 40px; padding: 8px 16px; border-radius: 6px; font-weight: 600; font-size: var(--fs-sm);
+  min-height: 40px; padding: 8px 16px; border-radius: var(--r); font-weight: 500; font-size: var(--fs-sm);
   border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer;
 }
 .btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
@@ -236,7 +263,7 @@ main { padding-block: 24px 120px; }
 .notice:is(.bad, .warn) { border-color: color-mix(in srgb, var(--tone) 25%, transparent); }
 .msg:is(.ok, .warn, .err) { color: var(--tone); }
 .notice span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.notice b { font-weight: 600; }
+.notice b { font-weight: 700; }
 .icon-btn {
   flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 6px;
   border: 1px solid transparent; background: none; color: inherit; cursor: pointer;
@@ -261,7 +288,7 @@ main { padding-block: 24px 120px; }
 .src-kind[data-kind="csv"] { color: var(--accent); }
 .src-main { display: grid; gap: 2px; min-width: 0; }
 .src-name {
-  width: 100%; min-width: 0; font-weight: 600; font-size: var(--fs-md);
+  width: 100%; min-width: 0; font-weight: 500; font-size: var(--fs-md);
   padding: 4px 8px; margin-left: -8px; border: 1px solid transparent; border-radius: 6px; background: transparent;
 }
 .src-name:hover { border-color: var(--line); }
@@ -273,7 +300,7 @@ main { padding-block: 24px 120px; }
 .seg label {
   padding: 5px 12px; font-size: var(--fs-sm); font-weight: 500; border-radius: 4px; cursor: pointer; color: var(--muted); white-space: nowrap;
 }
-.seg input:checked + label { background: var(--surface); color: var(--fg); box-shadow: var(--shadow); font-weight: 600; }
+.seg input:checked + label { background: var(--surface); color: var(--fg); box-shadow: var(--shadow); font-weight: 700; }
 .seg input:focus-visible + label { outline: 2px solid var(--focus); outline-offset: 1px; }
 
 .switch { display: inline-flex; align-items: center; gap: 8px; font-size: var(--fs-sm); cursor: pointer; white-space: nowrap; }
@@ -306,9 +333,9 @@ main { padding-block: 24px 120px; }
 .map-list { display: grid; gap: 16px; }
 .map-card { display: grid; gap: 0; }
 .map-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
-.map-head h3 { font-size: var(--fs-md); font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.map-head h3 { font-size: var(--fs-md); font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
 .pill {
-  display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-xs); font-weight: 600;
+  display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-xs); font-weight: 500;
   padding: 2px 8px; border-radius: 999px; background: var(--surface-2); color: var(--muted); border: 1px solid var(--line);
 }
 .pill:is(.ok, .warn, .bad) { border-color: transparent; }
@@ -316,7 +343,7 @@ main { padding-block: 24px 120px; }
 .map-body { display: grid; gap: 16px; padding: 16px; }
 .fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px 16px; }
 .field { display: grid; gap: 4px; min-width: 0; align-content: start; }
-.field label, .field .lbl { font-size: var(--fs-xs); font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.field label, .field .lbl { font-size: var(--fs-xs); font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
 /* Input chrome (S9): one base for the text/number/select controls; per-control size below, one focus rule after .grid. */
 .inp, .field select, .money-in, .grid select { border: 1px solid var(--control-line); border-radius: 6px; background: var(--surface); }
 .inp, .field select { width: 100%; min-width: 0; padding: 7px 8px; font-size: var(--fs-sm); }
@@ -331,10 +358,11 @@ main { padding-block: 24px 120px; }
 .preview-wrap { position: relative; overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; }
 .preview { border-collapse: collapse; width: 100%; font-size: var(--fs-xs); }
 .preview th, .preview td { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; max-width: 280px; overflow: hidden; text-overflow: ellipsis; }
-.preview thead th { background: var(--surface-2); font-weight: 600; vertical-align: bottom; }
-.preview .role { display: block; font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .06em; color: var(--accent); font-weight: 700; margin-bottom: 2px; }
+.preview thead th { background: var(--th-bg); color: var(--th-fg); font-weight: 700; vertical-align: bottom; }
+.preview .role { display: block; font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .06em; color: var(--th-fg); font-weight: 700; margin-bottom: 2px; }
 .preview .rn { color: var(--muted); width: 1%; }
 .preview .off { color: var(--muted); }
+.preview thead th.off, .preview thead th.rn { color: var(--th-fg); }   /* the muted grey of the ignored and row-number columns would not read on navy; an ignored column keeps its "Ignored" label */
 .preview td.money, .preview th.money { text-align: right; }
 .preview tbody tr:last-child td { border-bottom: 0; }
 .parsed { display: grid; gap: 10px; }
@@ -351,23 +379,23 @@ main { padding-block: 24px 120px; }
 .btn-sm { min-height: 30px; padding: 4px 10px; font-size: var(--fs-xs); }
 .stats { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
 .stats > div { background: var(--surface); padding: 8px 12px; min-width: 0; }
-.stats dt { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
-.stats dd { margin: 2px 0 0; font-size: var(--fs-sm); font-weight: 600; overflow-wrap: anywhere; }
+.stats dt { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 500; }
+.stats dd { margin: 2px 0 0; font-size: var(--fs-sm); font-weight: 700; overflow-wrap: anywhere; }
 .stats small { color: var(--muted); font-weight: 400; }
 .nw { white-space: nowrap; }
 .issues { background: var(--bad-soft); color: var(--bad); border-radius: 6px; padding: 10px 12px; font-size: var(--fs-sm); display: grid; gap: 4px; }
 .issues ul { margin: 0; padding-left: 18px; display: grid; gap: 2px; }
-.issues .num { font-weight: 600; margin-right: 4px; }
+.issues .num { font-weight: 500; margin-right: 4px; }
 
 /* PDF card (P2-6) */
 .map-body > * { min-width: 0; }
 .preview-wrap.tall { max-height: 420px; overflow: auto; }
 .preview-wrap.tall thead th { position: sticky; top: 0; z-index: 1; }
 .preview tr.flag td { background: var(--warn-soft); }
-.pdf-preview summary { cursor: pointer; font-size: var(--fs-sm); font-weight: 600; color: var(--accent); padding: 4px 0; }
+.pdf-preview summary { cursor: pointer; font-size: var(--fs-sm); font-weight: 500; color: var(--accent); padding: 4px 0; }
 .pdf-preview[open] summary { margin-bottom: 8px; }
-.ok-t { color: var(--ok); font-weight: 600; }
-.bad-t { color: var(--bad); font-weight: 600; }
+.ok-t { color: var(--ok); font-weight: 500; }
+.bad-t { color: var(--bad); font-weight: 500; }
 .src-line { display: block; font-size: var(--fs-xs); overflow-wrap: anywhere; }
 
 /* Review step (P3) */
@@ -376,9 +404,9 @@ main { padding-block: 24px 120px; }
 .summary .stats { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
 .summary .stats dd.warn-t { color: var(--warn); }
 .summary .stats dd.ok-t { color: var(--ok); }
-.linkish { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.linkish { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; font-weight: 500; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
 .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); overflow-x: auto; }
-.tab { background: none; border: 0; border-bottom: 2px solid transparent; padding: 10px 14px; font-weight: 600; font-size: var(--fs-sm); color: var(--muted); cursor: pointer; white-space: nowrap; }
+.tab { background: none; border: 0; border-bottom: 2px solid transparent; padding: 10px 14px; font-weight: 500; font-size: var(--fs-sm); color: var(--muted); cursor: pointer; white-space: nowrap; }
 .tab[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
 .tab .count { font-family: var(--font-mono); font-weight: 500; margin-left: 4px; }
 .tab-body { display: grid; gap: 12px; padding: 16px; }
@@ -391,7 +419,10 @@ main { padding-block: 24px 120px; }
 .grid-wrap { position: relative; overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; }
 .grid { border-collapse: collapse; width: 100%; font-size: var(--fs-sm); }
 .grid th, .grid td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
-.grid thead th { background: var(--surface-2); font-size: var(--fs-xs); font-weight: 600; white-space: nowrap; }
+.grid thead th { background: var(--th-bg); color: var(--th-fg); font-size: var(--fs-xs); font-weight: 700; white-space: nowrap; }
+/* whatever sits in a navy header cell takes the header colours: --focus is navy in light mode and would vanish there */
+thead th :focus-visible { outline-color: var(--th-fg); }
+thead th input[type="checkbox"], .grid thead th input[type="checkbox"] { accent-color: var(--th-fg); }   /* the .grid form is more specific than the later .grid input[type="checkbox"] rule, so it wins */
 .grid tbody tr:last-child td { border-bottom: 0; }
 .grid tr.sel td { background: var(--accent-soft); }
 .grid td.money, .grid th.money { text-align: right; white-space: nowrap; }
@@ -419,7 +450,7 @@ main { padding-block: 24px 120px; }
 .grid input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); }
 .grid .inp { font-size: var(--fs-xs); padding: 4px 6px; }
 .st { font-size: var(--fs-xs); color: var(--muted); display: flex; flex-wrap: wrap; gap: 2px 6px; align-items: center; }
-.st .tagx { font-weight: 600; padding: 1px 6px; border-radius: 4px; background: var(--surface-2); color: var(--muted); white-space: nowrap; }
+.st .tagx { font-weight: 500; padding: 1px 6px; border-radius: 4px; background: var(--surface-2); color: var(--muted); white-space: nowrap; }
 .pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: var(--fs-sm); color: var(--muted); }
 .pager .btns { display: flex; gap: 6px; }
 .draft { border: 1px solid var(--accent); border-radius: 6px; padding: 12px; display: grid; gap: 10px; background: var(--surface); }
@@ -433,17 +464,17 @@ main { padding-block: 24px 120px; }
 .st .linkish { font-size: var(--fs-xs); }
 
 /* Export step (P4) */
-.grid tr.tot td { font-weight: 600; border-top: 1px solid var(--fg); }
-.grid tr.chk td { font-weight: 600; }
+.grid tr.tot td { font-weight: 700; border-top: 1px solid var(--fg); }
+.grid tr.chk td { font-weight: 700; }
 .dl-status { font-size: var(--fs-sm); border-radius: 6px; padding: 10px 12px; }
 .file-line { font-size: var(--fs-sm); color: var(--muted); overflow-wrap: anywhere; }
 /* P6-5: select-all-on-page for the phone card layout (the header checkbox is hidden there); shown only ≤640px (see the phone block at the end). */
-.sel-page-m { display: none; align-items: center; gap: 10px; font-size: var(--fs-sm); font-weight: 600; padding: 4px 12px; min-height: 36px; cursor: pointer; }
+.sel-page-m { display: none; align-items: center; gap: 10px; font-size: var(--fs-sm); font-weight: 500; padding: 4px 12px; min-height: 36px; cursor: pointer; }
 .sel-page-m input { width: 16px; height: 16px; accent-color: var(--accent); }
 .co-field { max-width: 420px; }
 /* P6-6/7: import mode toggle + chart-of-accounts import preview */
 .imp-mode { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: var(--fs-sm); }
-.imp-mode .lbl { font-size: var(--fs-xs); font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.imp-mode .lbl { font-size: var(--fs-xs); font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
 .imp-mode .seg label { padding: 3px 10px; font-size: var(--fs-xs); }
 .ci-panel .stats { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
 .ci-panel ul { margin: 0; padding-left: 18px; display: grid; gap: 2px; font-size: var(--fs-sm); }
@@ -454,7 +485,7 @@ main { padding-block: 24px 120px; }
 
 /* Categorize suggestions (P14-4, D86): a list, not a table, so it holds at 375px */
 .cz-wrap { display: grid; gap: 12px; padding: 16px; }
-.cz-wrap h3 { font-size: var(--fs-md); font-weight: 600; }
+.cz-wrap h3 { font-size: var(--fs-md); font-weight: 700; }
 .cz-sub { font-size: var(--fs-sm); color: var(--muted); }
 .cz-list { list-style: none; margin: 0; padding: 0; display: grid; }
 /* Payee list and download section on the check screen (P22-2, D100) */
@@ -465,14 +496,14 @@ main { padding-block: 24px 120px; }
 .dl-sec { margin-top: 32px; }
 .cz-item { display: grid; gap: 8px; padding: 12px 0; border-top: 1px solid var(--line); min-width: 0; }
 .cz-pick, .cz-rule { display: flex; align-items: flex-start; gap: 10px; font-size: var(--fs-sm); cursor: pointer; min-width: 0; overflow-wrap: anywhere; }
-.cz-pick { font-weight: 600; }
+.cz-pick { font-weight: 500; }
 .cz-pick input, .cz-rule input { flex: none; width: 16px; height: 16px; margin: 3px 0 0; accent-color: var(--accent); }
 .cz-ev { font-size: var(--fs-sm); color: var(--muted); padding-left: 26px; overflow-wrap: anywhere; }
 .cz-ctl { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 16px; padding-left: 26px; }
 .cz-ctl .field { flex: 1 1 220px; max-width: 360px; }
 .cz-ctl .cz-rule { flex: 1 1 220px; }
 .cz-ex { padding-left: 26px; font-size: var(--fs-sm); }
-.cz-ex summary { cursor: pointer; font-weight: 600; color: var(--accent); padding: 4px 0; }
+.cz-ex summary { cursor: pointer; font-weight: 500; color: var(--accent); padding: 4px 0; }
 .cz-ex ul { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 6px; }
 .cz-ex li { display: flex; flex-wrap: wrap; gap: 0 12px; font-size: var(--fs-xs); overflow-wrap: anywhere; }
 .cz-ex li .d { flex: 1 1 200px; min-width: 0; }
@@ -481,7 +512,7 @@ main { padding-block: 24px 120px; }
 .czf .cz-ev, .czf .cz-ctl { padding-left: 0; }
 .czf .cz-item .msg:empty { display: none; }
 .czf-rules { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 4px; }
-.czf-rules legend { font-size: var(--fs-sm); font-weight: 600; padding: 0; margin-bottom: 4px; }
+.czf-rules legend { font-size: var(--fs-sm); font-weight: 500; padding: 0; margin-bottom: 4px; }
 .czf-rules .cz-item, .czf-rules li { padding: 4px 0; }
 
 /* Toast */
@@ -556,44 +587,69 @@ main { padding-block: 24px 120px; }
   .actionbar .reason:empty { display: none; }
   .actionbar .btn { flex: 1; }
   .actionbar .to { display: none; }
-  .panel-head h2 { font-size: var(--fs-lg); }
+  .panel-head :is(h1, h2) { font-size: 2rem; }
   .dropzone { padding: 28px 16px; }
   .stats { grid-template-columns: 1fr 1fr; }
   .stats > div:last-child { grid-column: 1 / -1; }
 }
-/* P29-1 (D108): tool switcher. Segmented pill; the current tool is the filled segment. 44px tall on phones, own row there. */
-.tool-nav { display: inline-flex; gap: 2px; padding: 2px; background: var(--surface-2); border: 1px solid var(--control-line); border-radius: 999px; }
-.tool-nav a { display: inline-flex; align-items: center; justify-content: center; min-height: 32px; padding: 0 14px; border-radius: 999px; color: var(--fg); font-size: var(--fs-sm); font-weight: 500; text-decoration: none; white-space: nowrap; }
-.tool-nav a:hover { color: var(--accent); }
-.tool-nav a[aria-current="page"] { background: var(--accent); color: var(--accent-fg); font-weight: 600; }
-@media (max-width: 640px) { .tool-nav { order: 3; flex: 1 1 100%; } .tool-nav a { flex: 1; min-height: 44px; padding: 0 8px; } }
-@media (forced-colors: active) { .tool-nav { border-color: CanvasText; } .tool-nav a[aria-current="page"] { forced-color-adjust: none; background: Highlight; color: HighlightText; } .tool-nav a:focus-visible { outline: 2px solid CanvasText; } }</style>
+/* P29-1 (D108): tool switcher. Two text links; the current one is bold with an underline bar. 44px tall on phones, own row there. */
+.tool-nav { display: inline-flex; gap: 4px; background: none; border: 0; }
+.tool-nav a { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 12px; border-bottom: 2px solid transparent; border-radius: 0; color: var(--accent); font-size: var(--fs-sm); font-weight: 500; text-decoration: none; white-space: nowrap; }
+.tool-nav a:hover { border-bottom-color: var(--muted); }
+.tool-nav a[aria-current="page"] { font-weight: 700; border-bottom-color: var(--accent); }
+/* Wider than a phone: two columns, the wrapping group at the left and the logo fixed at the right, both at the top. No breakpoint depends on how wide the text renders. */
+@media (min-width: 641px) {
+  .app-header .wrap { align-items: flex-start; }
+  .adroitie { flex: none; }
+}
+@media (max-width: 640px) {
+  .head-main { display: contents; }   /* the grid below places the four parts directly */
+  .app-header .wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "brand logo" "act act" "nav nav"; gap: 8px 16px; }
+  .brand { grid-area: brand; justify-self: start; }
+  .adroitie { grid-area: logo; }
+  .head-actions { grid-area: act; margin-left: 0; }
+  .tool-nav { grid-area: nav; display: flex; }
+  .tool-nav a { flex: 1; min-height: 44px; padding: 0 8px; }
+}
+@media (forced-colors: active) {
+  .tool-nav a { border-bottom-color: Canvas; }   /* a transparent border is repainted in a system colour: hide the other link's bar */
+  .tool-nav a[aria-current="page"] { border-bottom-color: Highlight; }
+  .tool-nav a:focus-visible { outline: 2px solid CanvasText; }
+  /* the logo is black on transparent: on a system colour scheme it needs a white backing (the one literal colour outside tokens.css) */
+  .adroitie { forced-color-adjust: none; background: #fff; border-radius: 4px; }
+  .adroitie img { filter: none !important; }
+}
+/* paper drops background fills: a navy header cell would print white on white */
+@media print { .preview thead th, .grid thead th, .preview thead th.off, .preview thead th.rn { background: none; color: var(--fg); border-bottom: 1px solid var(--fg); } .preview .role { color: var(--fg); } }</style>
 </head><body>
 <header class="app-header">
   <div class="wrap">
-    <div class="brand">
-      <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 2.5h7l3 3v8H3z"/><path d="M5.5 7.5h5M5.5 10h5M8 7.5V12.5"/></svg></div>
-      <h1>BookBuilder Lite</h1>
+    <div class="head-main">
+      <div class="brand">
+        <span class="brand-name">BookBuilder Lite</span>
+      </div>
+      <nav class="tool-nav" aria-label="Tools"><a href="/" aria-current="page">Statements to Excel</a><a href="/trust.html">Trust tax projection</a></nav>
+      <div class="head-actions">
+        <span class="privacy" title="Files are read in this browser tab. Nothing is uploaded to a server.">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>
+          Your files stay in this browser
+          <span class="sr-only">. Files are read in this browser tab. Nothing is uploaded to a server.</span>
+        </span>
+        <button class="btn btn-sm" type="button" id="btn-help" aria-haspopup="dialog">How it works</button>
+      </div>
     </div>
-    <nav class="tool-nav" aria-label="Tools"><a href="/" aria-current="page">Statements to Excel</a><a href="/trust.html">Trust tax projection</a></nav>
-    <div class="head-actions">
-      <span class="privacy" title="Files are read in this browser tab. Nothing is uploaded to a server.">
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>
-        Your files stay in this browser
-        <span class="sr-only">. Files are read in this browser tab. Nothing is uploaded to a server.</span>
-      </span>
-      <button class="btn btn-sm" type="button" id="btn-help" aria-haspopup="dialog">How it works</button>
-    </div>
+    <a class="adroitie" href="https://adroitie.com/"><img src="/adroitie-logo.png" alt="Adroitie" width="37" height="40"></a>
   </div>
 </header>
 
 <dialog id="help" aria-labelledby="help-h">
-  <div class="help-head"><h2 id="help-h">How BookBuilder Lite works</h2>
+  <div class="help-head"><h2 id="help-h">How to use Statements to Excel</h2>
     <button class="icon-btn" type="button" id="help-close" aria-label="Close"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
   <div class="help-body">
+    <p class="help-lead">Two screens: add your statements, then check the categories and download the workbook.</p>
     <ol class="help-steps">
       <li><b>Add files.</b> Drop bank or credit-card statements as PDF, CSV or Excel (XLSX/XLS). Each file becomes one account in your books. Columns and balances are read for you; only a file the page can't read on its own opens Statement settings. PDFs must contain text: a scanned PDF can't be read, so download a CSV instead.</li>
-      <li><b>Check and download.</b> Built-in rules sort most transactions into a Schedule C category. The payee list has one line per payee: pick another category and every row from that payee follows, and a rule is saved for it. Every row, Rules and Chart of accounts below the list are there for detail, including new accounts. Transfers between two of your uploaded accounts (for example a card payment from your bank) are matched and posted to 1950 Transfer Clearing, which should end at 0. Anything left goes to 4999 Uncategorized Income or 6999 Uncategorized Expense and counts in net income. Then download one Excel workbook: an Overview of the results and checks, the General Ledger, Trial Balance, Income Statement, Balance Sheet and Schedule C, plus the transactions and chart of accounts. Totals are live formulas on the ledger, so a change in Excel flows through. The income statement can show one column per month or quarter.</li>
+      <li><b>Check and download.</b> Built-in rules sort most transactions into a Schedule C category. The payee list has one line per payee: pick another category and every row from that payee follows, and a rule is saved for it. Every row, Rules and Chart of accounts below the list are there for detail, including new accounts. Transfers between two of your uploaded accounts (for example a card payment from your bank) are matched and posted to 1950 Transfer Clearing, which should end at 0. Anything left goes to 4999 Uncategorized Income or 6999 Uncategorized Expense and counts in net income. Then download the Excel workbook. The income statement can show one column per month or quarter.</li>
       <li><b>Statement settings (optional).</b> Open it from the check screen to add opening and ending balances (the page checks that opening + transactions = ending), flip backwards signs, or combine several months of one account.</li>
     </ol>
     <h3>Personal and business in one account</h3>
@@ -602,9 +658,6 @@ main { padding-block: 24px 120px; }
       <li>Money from a job paycheck, unemployment, a tax refund or your own savings goes to Owner Contributions. It isn't business income, so it doesn't raise your tax.</li>
       <li>Categories are guessed from the store name, so look at Target, Walmart, Amazon, Costco, restaurants and phone bills. If a purchase was partly for the business, keep the business part and move the rest to Owner Draws.</li>
     </ul>
-    <h3>Cash basis only</h3>
-    <p>Income and expenses are counted when money moves through these accounts. There are no receivables, payables, accruals, depreciation or inventory, and a loan payment is posted in full to the one account you choose; it isn't split into principal and interest. The books are a starting point: review the categories before you rely on the numbers, and check with your accountant for tax or financial reporting.</p>
-    <p>The chart of accounts is set up for a sole proprietor who files Schedule C (Form 1040): each income and expense account carries a Schedule C line, and the Excel file has a Schedule C sheet for each tax year that totals them. Your own income-tax payments and health insurance are not business expenses, so they are suggested as Owner Draws. This is bookkeeping support, not tax advice.</p>
     <h3>Using the Excel file</h3>
     <ul>
       <li>Start on the Overview: it shows the results, the checks (each must be 0) and what's left to review. Click a sheet name to go there.</li>
@@ -612,17 +665,8 @@ main { padding-block: 24px 120px; }
       <li>Uncategorized transactions sit in 4999 and 6999. Filter the General Ledger's Account No for those numbers to work through them.</li>
       <li>To add or rename accounts, use the Chart of accounts tab here and export again. A number that isn't on the Chart of Accounts sheet is flagged in Excel.</li>
     </ul>
-    <h3>Privacy</h3>
-    <p>Your files are read inside this browser tab and are never uploaded. The page loads its reading and Excel tools from the jsDelivr CDN and from this site, and its fonts from Google Fonts; no file data is sent to any of them, or anywhere else. Check it yourself: open your browser's DevTools, choose the Network tab, then add a file. You will see the tools load, but no request carries your file. Nothing is saved when you close the page.</p>
-    <p>To learn how many people use the tool, the page counts visits with GoatCounter, a privacy-friendly counter: one visit when the page opens, and one "workbook finished" event when you download a workbook. GoatCounter uses no cookies and doesn't store your IP address. The count never includes your files, file names, bank names, amounts or anything you type; it gets the page address and title (including any text after a ? in the address), the site that linked you here, your screen size and your browser type. <a href="https://www.goatcounter.com/help/gdpr" target="_blank" rel="noopener">How GoatCounter handles data</a>.</p>
-    <p>This page sets no cookies. Your browser may hold Google Analytics and HubSpot cookies from adroitie.com, Adroitie's main site. The browser sends them to this site's host, GitHub, with each page request, but this page never reads them or sends them anywhere.</p>
-    <p>The full <a href="/privacy.html" target="_blank" rel="noopener">Privacy</a> and <a href="/terms.html" target="_blank" rel="noopener">Terms of use</a> pages open in a new tab; questions go to <a href="mailto:young@adroitie.com">young@adroitie.com</a>.</p>
-    <h3>For trusts</h3>
-    <p>Preparing the income tax of a trust? The <a href="/trust.html">trust tax projection</a> page projects Form 1041 and California Form 541 tax from the client's Excel workbook, in your browser.</p>
-    <h3>Limits</h3>
+    <h3>Next time</h3>
     <ul>
-      <li>US number and date formats only (1,234.56 and MM/DD/YYYY).</li>
-      <li>PDF reading was built on Bank of America, American Express, Capital One and Hanmi statements. Other banks may work; if a PDF doesn't reconcile, export a CSV from the bank instead.</li>
       <li>Rules and your choices last only while this page is open. To reuse your rules and chart of accounts next time, use Save setup file on the Rules tab, then Open setup file in your next session. The setup file holds your rule patterns and account names, not transactions.</li>
       <li>To bring a chart of accounts from other software (QuickBooks, Xero, or any CSV/Excel list with number, name and type), use Import chart of accounts on the Chart of accounts tab. You see a preview before anything changes. "When opening" decides whether a setup file or an imported chart replaces your accounts or is merged into them. Imported bank and card accounts are separate from the accounts made for your uploaded files.</li>
     </ul>
@@ -640,7 +684,8 @@ main { padding-block: 24px 120px; }
   <!-- Step 1: Upload -->
   <section class="panel" data-step="upload" aria-labelledby="h-upload">
     <div class="panel-head">
-      <h2 id="h-upload" tabindex="-1">Turn your statements into books</h2>
+      <h1 id="h-upload" tabindex="-1">Bank statements to an Excel general ledger</h1>
+      <p class="lead-free">Free, no sign-up. Private, never uploaded.</p>
       <p>Drop your bank and credit-card statements (PDF, CSV or Excel). Every transaction is sorted into a Schedule C category for you. Check it, then download one Excel workbook with a general ledger, trial balance, income statement, balance sheet and Schedule C.</p>
     </div>
     <ul class="points" id="upload-points">
@@ -670,6 +715,39 @@ main { padding-block: 24px 120px; }
       </div>
       <ul class="sources" id="sources"></ul>
     </div>
+    <section id="about" class="about" aria-labelledby="h-about">
+      <h2 id="h-about">About this tool</h2>
+      <div class="about-grid">
+        <div class="about-block">
+          <h3>What's in the workbook</h3>
+          <p>One Excel workbook: an Overview of the results and checks, the General Ledger, Trial Balance, Income Statement, Balance Sheet and Schedule C, plus the transactions and chart of accounts. There is one Schedule C sheet for each tax year.</p>
+        </div>
+        <div class="about-block">
+          <h3>Who it's for</h3>
+          <p>Sole proprietors and freelancers who file Schedule C (Form 1040), and the bookkeepers and tax preparers who work from their statements.</p>
+      <p>The chart of accounts is set up for a sole proprietor who files Schedule C (Form 1040): each income and expense account carries a Schedule C line, and the Excel file has a Schedule C sheet for each tax year that totals them. Your own income-tax payments and health insurance are not business expenses, so they are suggested as Owner Draws. This is bookkeeping support, not tax advice.</p>
+        </div>
+        <div class="about-block">
+          <h3>Cash basis only</h3>
+      <p>Income and expenses are counted when money moves through these accounts. There are no receivables, payables, accruals, depreciation or inventory, and a loan payment is posted in full to the one account you choose; it isn't split into principal and interest. The books are a starting point: review the categories before you rely on the numbers, and check with your accountant for tax or financial reporting.</p>
+        </div>
+        <div class="about-block">
+          <h3>Which files work</h3>
+          <p>CSV and Excel files exported from your bank or card, and PDFs that contain text. US number and date formats only (1,234.56 and MM/DD/YYYY). PDF reading was built on Bank of America, American Express, Capital One and Hanmi statements. Other banks may work; if a PDF doesn't reconcile, export a CSV from the bank instead. A scanned PDF can't be read.</p>
+        </div>
+        <div class="about-block">
+          <h3>Privacy</h3>
+      <p>Your files are read inside this browser tab and are never uploaded. The page loads its reading and Excel tools from the jsDelivr CDN and from this site, and its fonts from Google Fonts; no file data is sent to any of them, or anywhere else. Check it yourself: open your browser's DevTools, choose the Network tab, then add a file. You will see the tools load, but no request carries your file. Nothing is saved when you close the page.</p>
+      <p>To learn how many people use the tool, the page counts visits with GoatCounter, a privacy-friendly counter: one visit when the page opens, and one "workbook finished" event when you download a workbook. GoatCounter uses no cookies and doesn't store your IP address. The count never includes your files, file names, bank names, amounts or anything you type; it gets the page address and title (including any text after a ? in the address), the site that linked you here, your screen size and your browser type. <a href="https://www.goatcounter.com/help/gdpr" target="_blank" rel="noopener">How GoatCounter handles data</a>.</p>
+      <p>This page sets no cookies. Your browser may hold Google Analytics and HubSpot cookies from adroitie.com, Adroitie's main site. The browser sends them to this site's host, GitHub, with each page request, but this page never reads them or sends them anywhere.</p>
+      <p>The full <a href="/privacy.html" target="_blank" rel="noopener">Privacy</a> and <a href="/terms.html" target="_blank" rel="noopener">Terms of use</a> pages open in a new tab; questions go to <a href="mailto:young@adroitie.com">young@adroitie.com</a>.</p>
+        </div>
+        <div class="about-block">
+          <h3>For trusts</h3>
+      <p>Preparing the income tax of a trust? The <a href="/trust.html">trust tax projection</a> page projects Form 1041 and California Form 541 tax from the client's Excel workbook, in your browser.</p>
+        </div>
+      </div>
+    </section>
   </section>
 
   <!-- Statement settings: shown only when a file needs it, or from the link on the check screen (P22-2, D100) -->
@@ -1002,7 +1080,7 @@ main { padding-block: 24px 120px; }
     for (const f of files) {
       const key = `${f.name}|${f.size}|${f.lastModified}`;
       if (sameKey(key)) { pushNotice('warn', `<b>${esc(f.name)}</b> is already added. Skipped.`); continue; }
-      if (f.size > MAX_BYTES) { pushNotice('bad', `<b>${esc(f.name)}</b> is ${fmtSize(f.size)}. The limit is 50 MB.`); continue; }
+      if (f.size > MAX_BYTES) { pushNotice('bad', `<b>${esc(f.name)}</b> is ${(Math.ceil(f.size * 10 / 1048576) / 10).toFixed(1)} MB. The limit is 50 MB.`); continue; }
       const r = await detectKind(f);
       if (r.error) { pushNotice('bad', `<b>${esc(f.name)}</b>: ${esc(r.error)}`); continue; }
       // Same bytes under another name (e.g. "statement (1).csv") would book every row twice (P5-2).

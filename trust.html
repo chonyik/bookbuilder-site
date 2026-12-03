@@ -6,36 +6,118 @@
 <script>/* P30-1 (D110): same as index.html (P24-1): frame-ancestors works only as a header, which GitHub Pages can't send, so a framed copy stops before the page loads */ if (window.top !== window.self) { window.stop(); document.documentElement.innerHTML = ''; }</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Trust tax projection - BookBuilder Lite</title>
-<meta name="description" content="Project a trust's federal (Form 1041) and California (Form 541) income tax from a client Excel file: taxable income, distributable net income and tax due. Runs in your browser; the file is never uploaded.">
+<meta name="description" content="Free: project a trust's federal (Form 1041) and California (Form 541) income tax from a client Excel file: taxable income, distributable net income and tax due. Runs in your browser; the file is never uploaded.">
+<link rel="canonical" href="https://bookbuilder.adroitie.com/trust.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BookBuilder Lite">
+<meta property="og:title" content="Trust tax projection - BookBuilder Lite">
+<meta property="og:description" content="Free: project a trust's federal (Form 1041) and California (Form 541) income tax from a client Excel file: taxable income, distributable net income and tax due. Runs in your browser; the file is never uploaded.">
+<meta property="og:url" content="https://bookbuilder.adroitie.com/trust.html">
+<meta property="og:image" content="https://bookbuilder.adroitie.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Trust tax projection - BookBuilder Lite","url":"https://bookbuilder.adroitie.com/trust.html","applicationCategory":"FinanceApplication","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"operatingSystem":"Any (web browser)","browserRequirements":"Requires JavaScript","description":"Free tool that projects a trust's federal (Form 1041) and California (Form 541) income tax for the year from a client's Excel file. The file is read in the browser and never uploaded."}</script>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Teko:wght@600&family=Ubuntu:wght@400;500;700&display=swap">
 <style>
+/* Design tokens of both tools: the one place a colour or a font family is written as a literal (adroitie.com's look, decided 2026-12-02). */
 :root {
-  --bg: #f4f6f9; --surface: #ffffff; --surface-2: #eef2f7; --line: #d9e0ea; --control-line: #7d8ba0;
-  --fg: #16202f; --muted: #5a6679; --accent: #1d5fc4; --accent-fg: #ffffff; --accent-soft: #e3edfb;
-  --ok: #17784a; --ok-soft: #e2f3ea; --warn: #9a5a06; --warn-soft: #fbf0dc; --bad: #b42318; --bad-soft: #fbe6e4;
-  --focus: #1d5fc4; --shadow: 0 1px 2px rgba(22, 32, 47, .06), 0 2px 8px rgba(22, 32, 47, .05);
-  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --bg: #f8f8f8;
+  --surface: #ffffff;
+  --surface-2: #eeeeee;
+  --bar: #e5e5e5;                /* the header bar */
+  --line: #dcdcdc;
+  --control-line: #757b87;       /* control boundaries: >=3:1 vs --surface, --bg, --surface-2 (WCAG 1.4.11); --line stays for dividers */
+  --fg: #212121;
+  --muted: #595f6b;
+  --accent: #14213d;
+  --accent-fg: #ffffff;
+  --accent-soft: #e6e9f0;
+  --ok: #17784a;
+  --ok-soft: #e2f3ea;
+  --warn: #9a5a06;
+  --warn-soft: #fbf0dc;
+  --bad: #b42318;
+  --bad-soft: #fbe6e4;
+  --focus: #14213d;
+  --th-bg: #14213d;              /* table header cells */
+  --th-fg: #ffffff;
+  --shadow: 0 1px 2px rgba(20, 33, 61, .06), 0 2px 8px rgba(20, 33, 61, .05);
+  --scrim: rgba(13, 19, 29, .45);              /* dialog backdrop */
+  --shadow-lg: 0 12px 40px rgba(0, 0, 0, .25);   /* help dialog */
+  --shadow-toast: 0 4px 16px rgba(0, 0, 0, .2);
+  --shadow-thumb: 0 1px 2px rgba(0, 0, 0, .25);  /* switch thumb */
+
+  --font-head: "Teko", "Ubuntu", system-ui, sans-serif;
+  --font-body: "Ubuntu", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
-  --fs-xs: .75rem; --fs-sm: .875rem; --fs-md: 1rem; --fs-lg: 1.25rem; --fs-xl: 1.5rem; --r: 8px;
+
+  --fs-xs: .75rem; --fs-sm: .875rem; --fs-md: 1rem; --fs-lg: 1.25rem; --fs-xl: 1.5rem; --fs-2xl: 2.25rem;
+  --r: 6px;
+  --r-card: 12px;
+  --gutter: 16px;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0d131d; --surface: #151d2a; --surface-2: #1b2535; --line: #2a3649; --control-line: #5f7088;
-    --fg: #e4e9f1; --muted: #98a4b7; --accent: #6ea4ff; --accent-fg: #0d131d; --accent-soft: #1b2c48;
-    --ok: #5cc98f; --ok-soft: #15311f; --warn: #f0b252; --warn-soft: #36280f; --bad: #ff8a80; --bad-soft: #3a1917; --focus: #6ea4ff;
-    --shadow: 0 1px 2px rgba(0, 0, 0, .4); color-scheme: dark;
+    --bg: #0b1322; --surface: #14213d; --surface-2: #1c2b4d; --bar: #0f1a31; --line: #2c3c61; --control-line: #7183a8;
+    --fg: #e8ebf2; --muted: #a9b4c8;
+    --accent: #e5e5e5; --accent-fg: #14213d; --accent-soft: #243457;
+    --ok: #5cc98f; --ok-soft: #15311f; --warn: #f0b252; --warn-soft: #36280f;
+    --bad: #ff8a80; --bad-soft: #3a1917; --focus: #e5e5e5;
+    --th-bg: #1c2b4d; --th-fg: #e8ebf2;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4);
+    --scrim: rgba(13, 19, 29, .45); --shadow-lg: 0 12px 40px rgba(0, 0, 0, .25); --shadow-toast: 0 4px 16px rgba(0, 0, 0, .2); --shadow-thumb: 0 1px 2px rgba(0, 0, 0, .25);
+    color-scheme: dark;
   }
 }
+:root[data-theme="dark"] {
+  --bg: #0b1322; --surface: #14213d; --surface-2: #1c2b4d; --bar: #0f1a31; --line: #2c3c61; --control-line: #7183a8;
+  --fg: #e8ebf2; --muted: #a9b4c8;
+  --accent: #e5e5e5; --accent-fg: #14213d; --accent-soft: #243457;
+  --ok: #5cc98f; --ok-soft: #15311f; --warn: #f0b252; --warn-soft: #36280f;
+  --bad: #ff8a80; --bad-soft: #3a1917; --focus: #e5e5e5;
+  --th-bg: #1c2b4d; --th-fg: #e8ebf2;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .4);
+  --scrim: rgba(13, 19, 29, .45); --shadow-lg: 0 12px 40px rgba(0, 0, 0, .25); --shadow-toast: 0 4px 16px rgba(0, 0, 0, .2); --shadow-thumb: 0 1px 2px rgba(0, 0, 0, .25);
+  color-scheme: dark;
+}
+/* The "How it works" dialog and the About section of both tools: one part, so the two cannot drift (2026-12-03). Tokens only. */
+#help { width: min(640px, calc(100% - 32px)); max-height: min(85vh, 760px); overflow: auto; padding: 0; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface); color: var(--fg); box-shadow: var(--shadow-lg); }
+#help::backdrop { background: var(--scrim); }
+.help-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 24px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--surface); }
+.help-head h2 { font-family: var(--font-body); font-size: var(--fs-lg); font-weight: 700; letter-spacing: 0; line-height: 1.25; }   /* Ubuntu, not Teko: it is under 24px */
+#help-close { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 6px; border: 1px solid transparent; background: none; color: inherit; cursor: pointer; }
+#help-close:hover { background: var(--surface-2); border-color: var(--line); }
+#help-close svg { width: 16px; height: 16px; }
+.help-body { padding: 20px 24px 28px; display: grid; gap: 16px; font-size: var(--fs-md); line-height: 1.55; }
+.help-body > p, .help-body li { max-width: 65ch; }
+.help-lead { color: var(--muted); }
+.help-body h3 { font-size: var(--fs-md); font-weight: 700; margin-top: 12px; padding-top: 20px; border-top: 1px solid var(--line); }   /* a rule and space between the how-to sections */
+.help-body ol, .help-body ul { margin: 0; padding-left: 1.5rem; display: grid; gap: 12px; }
+.help-body ul { padding-left: 1.25rem; }
+.help-steps li::marker { font-weight: 700; color: var(--accent); }
+#help a, .about a { color: var(--accent); text-underline-offset: 2px; }
+
+/* About: a calm grid of short blocks, two columns from 900px, one below */
+.about { margin-top: 16px; padding-top: 28px; border-top: 1px solid var(--line); display: grid; gap: 20px; }
+.about h2 { font-family: var(--font-head); font-size: 1.75rem; font-weight: 600; letter-spacing: 0; line-height: 1.1; }   /* Teko at 28px: never under 24px */
+.about-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px 48px; align-items: start; }
+.about-block { display: grid; gap: 8px; min-width: 0; align-content: start; }
+.about-block h3 { font-size: var(--fs-md); font-weight: 700; }
+.about-block p { max-width: 65ch; font-size: var(--fs-sm); line-height: 1.6; }
+@media (min-width: 900px) { .about-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { #help-close { width: 44px; height: 44px; } .help-head { padding: 10px 16px; } .help-body { padding: 16px 16px 24px; } }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { min-height: 100%; }
 body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: var(--fs-md); line-height: 1.5; -webkit-font-smoothing: antialiased; }
 h1, h2, h3 { margin: 0; line-height: 1.25; text-wrap: balance; }
+h1, h2 { font-family: var(--font-head); font-weight: 600; letter-spacing: 0; line-height: 1.1; }   /* Teko: only the page title, the step headings and the brand, always 24px or more */
 p { margin: 0; }
 button, input, select { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
@@ -46,33 +128,40 @@ h2:focus { outline: none; }
 a { color: var(--accent); text-underline-offset: 2px; }
 
 .wrap { max-width: 960px; margin: 0 auto; padding-inline: 16px; }
-.app-header { background: var(--surface); border-bottom: 1px solid var(--line); }
-.app-header .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding-block: 12px; }
-.brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; text-decoration: none; color: var(--fg); }
-.brand-mark { width: 30px; height: 30px; border-radius: 6px; flex: none; background: var(--accent); color: var(--accent-fg); display: grid; place-items: center; font-weight: 700; font-size: var(--fs-sm); }
+.app-header { background: var(--bar); }
+.app-header .wrap { display: flex; align-items: center; gap: 8px 24px; padding-block: 12px; max-width: 1080px; }   /* the header is as wide as the main tool's, so brand, links, note and "How it works" stay on one row with wider fonts (CI) */
+.head-main { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; flex: 1 1 auto; min-width: 0; }   /* brand, tool links and privacy note wrap among themselves; the logo never moves */
+.brand { display: inline-flex; align-items: center; min-height: 44px; font-family: var(--font-head); font-size: 1.75rem; font-weight: 600; line-height: 1.1; letter-spacing: 0; text-decoration: none; color: var(--accent); }
 .privacy { display: inline-flex; align-items: center; font-size: var(--fs-xs); color: var(--ok); background: var(--ok-soft); padding: 4px 10px; border-radius: 999px; font-weight: 500; }
+.head-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-left: auto; }   /* the privacy note and "How it works", as on the main page */
+.adroitie { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
+.adroitie img { display: block; height: 40px; width: auto; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .adroitie img { filter: invert(1); } }   /* the PNG is black on transparent */
+:root[data-theme="dark"] .adroitie img { filter: invert(1); }
 
 main { padding-block: 24px 40px; }
-.title h1 { font-size: var(--fs-xl); font-weight: 600; letter-spacing: -.01em; }
+.title h1 { font-size: var(--fs-2xl); }
 .title p { margin-top: 4px; color: var(--muted); max-width: 62ch; }
+.title p.lead-free { color: var(--accent); font-weight: 700; font-size: var(--fs-md); }   /* the lead line: free and private, in the brand colour */
 .stepper { list-style: none; margin: 20px 0 20px; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; counter-reset: s; }
 .stepper li { counter-increment: s; border-top: 3px solid var(--line); padding-top: 6px; font-size: var(--fs-sm); color: var(--muted); }
 .stepper li::before { content: counter(s) ". "; }
-.stepper li[aria-current="step"] { border-top-color: var(--accent); color: var(--fg); font-weight: 600; }
+.stepper li[aria-current="step"] { border-top-color: var(--accent); color: var(--fg); font-weight: 500; }
 .stepper li.done { border-top-color: var(--ok); }
 
 section[id^="step-"] { display: grid; gap: 16px; }
-h2 { font-size: var(--fs-lg); font-weight: 600; }
-h3 { font-size: var(--fs-md); font-weight: 600; }
+h2 { font-size: 1.75rem; }
+h3 { font-size: var(--fs-md); font-weight: 700; }
 .lead { color: var(--muted); max-width: 66ch; }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); padding: 16px; display: grid; gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--shadow); padding: 16px; display: grid; gap: 12px; }
 .fine { font-size: var(--fs-sm); color: var(--muted); max-width: 66ch; }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border-radius: var(--r); border: 1px solid var(--control-line); background: var(--surface); cursor: pointer; font-weight: 500; }
 .btn:hover:not(:disabled) { background: var(--surface-2); }
-.btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+.btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 500; }
 .btn.primary:hover:not(:disabled) { background: var(--accent); filter: brightness(1.08); }
 .btn:disabled { opacity: .55; cursor: not-allowed; }
+.btn.btn-sm { min-height: 30px; padding: 4px 10px; font-size: var(--fs-xs); }   /* "How it works" in the header, the main page's small button */
 .actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; margin-top: 8px; }
 .actions .right { display: flex; gap: 10px; flex-wrap: wrap; }
 
@@ -89,7 +178,7 @@ input[aria-invalid="true"] { border-color: var(--bad); }
 .msg.warn { background: var(--warn-soft); color: var(--warn); border-color: var(--warn); }
 .msg.ok { background: var(--ok-soft); color: var(--ok); border-color: var(--ok); }
 
-.rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
+.rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); }
 .rows > li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 300px); gap: 6px 16px; align-items: center; padding: 10px 14px; border-top: 1px solid var(--line); }
 .rows > li:first-child { border-top: 0; }
 .acct-id { display: grid; gap: 2px; min-width: 0; }
@@ -102,33 +191,34 @@ input[aria-invalid="true"] { border-color: var(--bad); }
 .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 16px; }
 .toolbar { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
 
-.headline { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--r); padding: 14px 16px; box-shadow: var(--shadow); }
-.headline p:first-child { font-size: var(--fs-lg); font-weight: 600; }
+.headline { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--r-card); padding: 14px 16px; box-shadow: var(--shadow); }
+.headline p:first-child { font-size: var(--fs-lg); font-weight: 700; }
 .headline p + p { margin-top: 2px; color: var(--muted); font-size: var(--fs-sm); }
-.block { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); padding: 14px 16px; display: grid; gap: 8px; }
+.block { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--shadow); padding: 14px 16px; display: grid; gap: 8px; }
 table.fin { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
-table.fin caption { text-align: left; font-weight: 600; font-size: var(--fs-md); padding-bottom: 6px; }
+table.fin caption { text-align: left; font-weight: 700; font-size: var(--fs-md); padding-bottom: 6px; }
 table.fin th, table.fin td { padding: 6px 8px; border-top: 1px solid var(--line); vertical-align: baseline; }
-table.fin thead th { border-top: 0; color: var(--muted); font-weight: 500; text-align: right; }
-table.fin thead th:first-child { text-align: left; }
+table.fin thead th { border-top: 0; background: var(--th-bg); color: var(--th-fg); font-weight: 700; text-align: right; padding-block: 10px; }
+table.fin thead th:first-child { text-align: left; border-top-left-radius: var(--r); }
+table.fin thead th:last-child { border-top-right-radius: var(--r); }
 table.fin tbody th { text-align: left; font-weight: 400; }
 table.fin td { text-align: right; white-space: nowrap; }
 table.fin .ln { display: inline-block; min-width: 2.6rem; color: var(--muted); font-family: var(--font-mono); font-size: var(--fs-xs); }
-table.fin tr.total th, table.fin tr.total td { font-weight: 600; background: var(--surface-2); }
-table.fin tr.sub th { color: var(--muted); font-size: var(--fs-xs); font-weight: 600; padding-top: 12px; }
+table.fin tr.total th, table.fin tr.total td { font-weight: 700; background: var(--surface-2); }
+table.fin tr.sub th { color: var(--muted); font-size: var(--fs-xs); font-weight: 500; padding-top: 12px; }
 .chk { list-style: none; margin: 0; padding: 0; display: grid; font-size: var(--fs-sm); }
 .chk li { display: flex; gap: 10px; align-items: baseline; justify-content: space-between; padding: 6px 0; border-top: 1px solid var(--line); }
 .chk li:first-child { border-top: 0; }
-.badge { flex: none; font-weight: 600; font-size: var(--fs-xs); padding: 1px 10px; border-radius: 999px; }
+.badge { flex: none; font-weight: 500; font-size: var(--fs-xs); padding: 1px 10px; border-radius: 999px; }
 .badge.ok { background: var(--ok-soft); color: var(--ok); }
 .badge.bad { background: var(--bad-soft); color: var(--bad); }
 .foot { margin-top: 32px; padding-top: 12px; border-top: 1px solid var(--line); font-size: var(--fs-xs); color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 16px; justify-content: space-between; }
 .foot a { color: inherit; display: inline-flex; align-items: center; min-height: 44px; }
-.layout summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.layout summary { cursor: pointer; font-weight: 500; min-height: 44px; display: flex; align-items: center; }
 .layout p { overflow-wrap: anywhere; } .layout h3 { margin-top: 10px; }
 .layout summary::before { content: "+"; margin-right: 8px; font-family: var(--font-mono); } .layout[open] summary::before { content: "\2212"; }
 .msg ul { margin: 4px 0 0; padding-left: 1.25rem; overflow-wrap: anywhere; }
-@media print { .app-header, .stepper, .actions, .foot, .title p { display: none !important; } .block, .headline { box-shadow: none; break-inside: auto; } table.fin tr { break-inside: avoid; } }
+@media print { .app-header, .stepper, .actions, .foot, .title p { display: none !important; } .block, .headline { box-shadow: none; break-inside: auto; } table.fin tr { break-inside: avoid; } table.fin thead th { background: none; color: var(--fg); border-bottom: 1px solid var(--fg); } }   /* paper drops background fills: a navy header cell would print white on white */
 .foot nav { display: flex; gap: 4px 14px; flex-wrap: wrap; }
 
 @media (max-width: 640px) {
@@ -154,24 +244,67 @@ table.fin tr.sub th { color: var(--muted); font-size: var(--fs-xs); font-weight:
   .actions .right, .actions .btn { width: 100%; }
 }
 @media (forced-colors: active) { .btn, input, select { border-color: ButtonText; } .stepper li[aria-current="step"] { border-top-color: Highlight; } }
-/* P29-1 (D108): tool switcher. Segmented pill; the current tool is the filled segment. 44px tall on phones, own row there. */
-.tool-nav { display: inline-flex; gap: 2px; padding: 2px; background: var(--surface-2); border: 1px solid var(--control-line); border-radius: 999px; }
-.tool-nav a { display: inline-flex; align-items: center; justify-content: center; min-height: 32px; padding: 0 14px; border-radius: 999px; color: var(--fg); font-size: var(--fs-sm); font-weight: 500; text-decoration: none; white-space: nowrap; }
-.tool-nav a:hover { color: var(--accent); }
-.tool-nav a[aria-current="page"] { background: var(--accent); color: var(--accent-fg); font-weight: 600; }
-@media (max-width: 640px) { .tool-nav { order: 3; flex: 1 1 100%; } .tool-nav a { flex: 1; min-height: 44px; padding: 0 8px; } }
-@media (forced-colors: active) { .tool-nav { border-color: CanvasText; } .tool-nav a[aria-current="page"] { forced-color-adjust: none; background: Highlight; color: HighlightText; } .tool-nav a:focus-visible { outline: 2px solid CanvasText; } }</style>
+/* P29-1 (D108): tool switcher. Two text links; the current one is bold with an underline bar. 44px tall on phones, own row there. */
+.tool-nav { display: inline-flex; gap: 4px; background: none; border: 0; }
+.tool-nav a { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 12px; border-bottom: 2px solid transparent; border-radius: 0; color: var(--accent); font-size: var(--fs-sm); font-weight: 500; text-decoration: none; white-space: nowrap; }
+.tool-nav a:hover { border-bottom-color: var(--muted); }
+.tool-nav a[aria-current="page"] { font-weight: 700; border-bottom-color: var(--accent); }
+/* Wider than a phone: two columns, the wrapping group at the left and the logo fixed at the right, both at the top. No breakpoint depends on how wide the text renders. */
+@media (min-width: 641px) {
+  .app-header .wrap { align-items: flex-start; }
+  .adroitie { flex: none; }
+}
+@media (max-width: 640px) {
+  .head-main { display: contents; }   /* the grid below places the four parts directly */
+  .app-header .wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "brand logo" "act act" "nav nav"; gap: 8px 16px; }
+  .brand { grid-area: brand; justify-self: start; }
+  .adroitie { grid-area: logo; }
+  .head-actions { grid-area: act; margin-left: 0; }
+  .btn.btn-sm { min-height: 44px; }
+  .tool-nav { grid-area: nav; display: flex; }
+  .tool-nav a { flex: 1; min-height: 44px; padding: 0 8px; }
+  .title h1 { font-size: 2rem; }
+}
+@media (forced-colors: active) {
+  .tool-nav a { border-bottom-color: Canvas; }   /* a transparent border is repainted in a system colour: hide the other link's bar */
+  .tool-nav a[aria-current="page"] { border-bottom-color: Highlight; }
+  .tool-nav a:focus-visible { outline: 2px solid CanvasText; }
+  /* the logo is black on transparent: on a system colour scheme it needs a white backing (the one literal colour outside tokens.css) */
+  .adroitie { forced-color-adjust: none; background: #fff; border-radius: 4px; }
+  .adroitie img { filter: none !important; }
+}</style>
 </head>
 <body>
 <header class="app-header"><div class="wrap">
-  <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">B</span><span>BookBuilder Lite</span></a>
-  <nav class="tool-nav" aria-label="Tools"><a href="/">Statements to Excel</a><a href="/trust.html" aria-current="page">Trust tax projection</a></nav>
-  <span class="privacy">Your file stays in this browser</span>
+  <div class="head-main">
+    <a class="brand" href="/">BookBuilder Lite</a>
+    <nav class="tool-nav" aria-label="Tools"><a href="/">Statements to Excel</a><a href="/trust.html" aria-current="page">Trust tax projection</a></nav>
+    <div class="head-actions">
+      <span class="privacy">Your file stays in this browser</span>
+      <button class="btn btn-sm" type="button" id="btn-help" aria-haspopup="dialog">How it works</button>
+    </div>
+  </div>
+  <a class="adroitie" href="https://adroitie.com/"><img src="/adroitie-logo.png" alt="Adroitie" width="37" height="40"></a>
 </div></header>
+<dialog id="help" aria-labelledby="help-h">
+  <div class="help-head"><h2 id="help-h">How to use the trust tax projection</h2>
+    <button class="icon-btn" type="button" id="help-close" aria-label="Close"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
+  <div class="help-body">
+    <p class="help-lead">Four steps, from the client's workbook to a projection you can print.</p>
+    <ol class="help-steps">
+      <li><b>Upload.</b> Download the blank template and fill in its four tabs: Trust_Info, Ledger, Broker_1099 and Chart_of_Accounts. Leave its tab names and headers unchanged; the list under the upload box shows what each tab needs. Then choose the file. No file handy? Try a sample trust.</li>
+      <li><b>Accounts.</b> Give each ledger account a tax category. The page suggests one from the account name or number; Accept suggestions fills in each empty account that has a suggestion, and you can change any that are wrong. Then choose the account that holds the California estimated payments.</li>
+      <li><b>Questions.</b> For each category, choose how the rest of the year is projected: Annualize, Actual only or Manual. Answer the elections, and enter any distributions and tax payments still to come.</li>
+      <li><b>Results.</b> Read the summary, then the schedules under it (T-1 Taxable income, DNI-1 Distributable net income and P-1 Projection) and the CHK Data checks. A failed check shows a warning; it does not stop you. Use Print or save as PDF to keep a copy: the page itself stores nothing.</li>
+    </ol>
+  </div>
+</dialog>
+
 <main class="wrap">
   <div class="title">
     <h1>Trust tax projection</h1>
-    <p>Projects the federal (Form 1041) and California (Form 541) income tax of a trust for the year, from the client's Excel file. It is a projection to help a preparer plan, not tax advice. The file is read in this tab and never leaves your browser. Covers federal Form 1041 and California Form 541 only. Trusts that owe tax in other states aren't supported.</p>
+    <p class="lead-free">Free, no sign-up. Private, never uploaded.</p>
+    <p>Projects the federal (Form 1041) and California (Form 541) income tax of a trust for the year, from the client's Excel file. It is a projection to help a preparer plan, not tax advice. Covers federal Form 1041 and California Form 541 only. Trusts that owe tax in other states aren't supported.</p>
   </div>
   <noscript><p class="msg warn">This page needs JavaScript to read your Excel file.</p></noscript>
   <ol class="stepper" id="stepper" aria-label="Steps">
@@ -180,7 +313,7 @@ table.fin tr.sub th { color: var(--muted); font-size: var(--fs-xs); font-weight:
 
   <section id="step-upload" aria-labelledby="h-upload">
     <h2 id="h-upload" tabindex="-1">Upload the client's workbook</h2>
-    <p class="lead">Choose the completed trust workbook (.xlsx) with the tabs Trust_Info, Ledger, Broker_1099 and Chart_of_Accounts. Columns are matched by their header names.</p>
+    <p class="lead">Choose the completed trust workbook (.xlsx); columns are matched by their header names.</p>
     <div class="card">
       <div class="field"><label for="file-input">Trust workbook (.xlsx)</label>
         <input type="file" id="file-input" accept=".xlsx,.xlsm,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-describedby="upload-error upload-ok"></div>
@@ -201,11 +334,30 @@ table.fin tr.sub th { color: var(--muted); font-size: var(--fs-xs); font-weight:
       <p>Account No*, Account Name*, Type (Receipt / Disbursement).</p>
       <p class="hint">Dates: an Excel date, MM/DD/YYYY or YYYY-MM-DD. Negative amounts: -500, 500- or (500).</p>
     </details>
+    <section id="about" class="about" aria-labelledby="h-about">
+      <h2 id="h-about">About this projection</h2>
+      <div class="about-grid">
+        <div class="about-block">
+          <h3>Tax years</h3>
+          <p>2025 and 2026. The federal and California tax tables for those years are built in, and the tax year is read from the workbook.</p>
+        </div>
+        <div class="about-block">
+          <h3>What you get</h3>
+          <p>A summary of the projected balance due or overpayment, then the T-1 Taxable income, DNI-1 Distributable net income and P-1 Projection schedules and the CHK Data checks. There is no file to download: print the results or save them as a PDF.</p>
+        </div>
+        <div class="about-block">
+          <h3>Privacy</h3>
+          <p>Your workbook is read inside this browser tab and is never uploaded. The page loads its Excel reader from this site and its fonts from Google Fonts; no file data is sent to either of them, or anywhere else. To check, open your browser's DevTools, choose the Network tab and choose a file: no request carries it. Nothing is saved when you close the page.</p>
+          <p>To learn how many people use the tool, the page counts visits with GoatCounter, a privacy-friendly counter: one visit when the page opens, and one "projection finished" event when the results are shown. A projection made from the built-in sample trust is counted as a sample instead. GoatCounter uses no cookies and doesn't store your IP address. The count never includes your file, its contents, the trust's name, amounts or anything you type; it gets the page address and title (including any text after a ? in the address), the site that linked you here, your screen size and your browser type. <a href="https://www.goatcounter.com/help/gdpr" target="_blank" rel="noopener">How GoatCounter handles data</a>.</p>
+          <p>The full <a href="/privacy.html" target="_blank" rel="noopener">Privacy</a> page opens in a new tab, so your work here stays where it is.</p>
+        </div>
+      </div>
+    </section>
   </section>
 
   <section id="step-accounts" aria-labelledby="h-accounts" hidden>
     <h2 id="h-accounts" tabindex="-1">Tax category for each account</h2>
-    <p class="lead">Each ledger account needs a tax category. The page suggests one from the account name, or the number if the name doesn't say; change any that are wrong. An account with no category is left out of the projection, and a check will flag it.</p>
+    <p class="lead">Pick a tax category for each account; one with none is left out of the projection, and a check will flag it.</p>
     <div class="toolbar"><button class="btn" type="button" id="btn-accept-suggestions">Accept suggestions</button><span id="sugg-note" class="fine" role="status"></span></div>
     <ul class="rows" id="acct-list"></ul>
     <div class="card">
@@ -216,7 +368,7 @@ table.fin tr.sub th { color: var(--muted); font-size: var(--fs-xs); font-weight:
 
   <section id="step-questions" aria-labelledby="h-questions" hidden>
     <h2 id="h-questions" tabindex="-1">Questions for the rest of the year</h2>
-    <p class="lead">For each category choose how to project the full year. Annualize scales the year to date up to twelve months. Actual only adds nothing more. Manual adds the amount you enter for the rest of the year.</p>
+    <p class="lead">Annualize scales the year to date up to twelve months, Actual only adds nothing, and Manual adds the amount you enter.</p>
     <ul class="rows" id="method-list"></ul>
     <div class="card">
       <h3>Elections and distributions</h3>
@@ -803,7 +955,7 @@ async function onFile() {
   const f = $('file-input').files[0], err = $('upload-error'), okb = $('upload-ok');
   err.hidden = true; okb.hidden = true; $('upload-warn').hidden = true; state.input = null; state.choices = null; state.result = null; state.sample = false; $('btn-next').disabled = true;
   if (!f) return;
-  if (f.size > MAX_BYTES) { err.textContent = f.name + ' is ' + (f.size / 1048576).toFixed(1) + ' MB. The limit is 50 MB.'; err.hidden = false; return; }   // P30-1 (D110): refused before it is read, same limit as index.html
+  if (f.size > MAX_BYTES) { err.textContent = f.name + ' is ' + (Math.ceil(f.size * 10 / 1048576) / 10).toFixed(1) + ' MB. The limit is 50 MB.'; err.hidden = false; return; }   // P30-1 (D110): refused before it is read, same limit as index.html
   try {
     await accept(await f.arrayBuffer());
   } catch (e) { err.textContent = e && e.message ? e.message : 'That file could not be read.'; err.hidden = false; }
@@ -1039,6 +1191,13 @@ $('btn-accept-suggestions').addEventListener('click', () => {
   noteMapped();
 });
 $('acct-list').addEventListener('change', e => { if (e.target.matches('select')) { acctTag(e.target.id.slice(4)); noteMapped(); } });
+// Help dialog, as on index.html: native <dialog> gives focus handling and Esc to close; focus returns to the button.
+const help = $('help');
+$('btn-help').addEventListener('click', () => { if (typeof help.showModal === 'function') help.showModal(); else help.setAttribute('open', ''); });
+$('help-close').addEventListener('click', () => help.close ? help.close() : help.removeAttribute('open'));
+help.addEventListener('click', e => { if (e.target === help) help.close(); });   // click on the backdrop
+// the close event comes a task after the dialog closes: only step in when focus is lost (on the body or still in the dialog)
+help.addEventListener('close', () => { const a = document.activeElement; if (!a || a === document.body || help.contains(a)) $('btn-help').focus(); });
 show('upload');
 startCounter();
 if (STB_TEST) { window.__stb = window.__stb || {}; window.__stb.trust = { CATEGORIES, suggestCategory, defaultMethods, parseWorkbook, compute, state }; }
